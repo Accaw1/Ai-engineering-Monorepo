@@ -1,6 +1,6 @@
 # Tech Context — Stack, Decisions and Constraints
 
-Last updated: 2026-11-25
+Last updated: 2026-12-01
 
 > Technical context. Where code goes is defined in [`systemPatterns.md`](./systemPatterns.md). Business context is in [`projectbrief.md`](./projectbrief.md).
 
@@ -18,6 +18,8 @@ Last updated: 2026-11-25
 | `uis/website` | Public Brasaland site: landing `/`, Brasa Points signup `/application.html`, contact `/contact.html` (Milestone 1) | Vite 7, Tailwind CSS 4, semantic HTML, vanilla JS. **No backend**. Forms validate and confirm locally and store nothing | `npm install` · `npm test` (node --test) · `npm run build` |
 | `packages/brasaland-operations` | `@repo/brasaland-operations`: domain types + sales/waste/margin/scoring/validation logic (Milestone 2) | TypeScript 5.7 (strict), tsx, `node:test`, http-server test page | `npm install` · `npm run check` (typecheck + tests) |
 | `uis/talent-pipeline-tracker` | People & Culture candidate tracker for the Executive Assistant search (Milestone 3) | **Next.js 16.4** (App Router), React 19.3, TypeScript, Tailwind 4. Consumes the external Talent Tracker API (`NEXT_PUBLIC_API_URL`) | `npm install` · `npm run lint` · `npm run build` |
+| `services/api` | Central Brasaland service; incident CSV upload, validation, aggregate metrics and CSV export (Milestone 6) | Python 3.11+, FastAPI, Uvicorn, python-multipart | `uv sync` · `uv run python -m unittest discover -s tests -v` |
+| `uis/backoffice` | Internal Operations interface; incident CSV upload and results page (Milestone 6) | Semantic HTML, CSS, vanilla JavaScript using the shared Brasaland palette | `node --check app.js` |
 | `packages/shared` | `@repo/shared-types`: shared type placeholder (`Id`, `BaseEntity`) | TypeScript (no build) | — |
 | `skills/data-analysis` | Product skill: pandas cleaning script + metrics reference | Python | — |
 
@@ -26,13 +28,15 @@ Last updated: 2026-11-25
 | # | Decision | Why | Status |
 | --- | --- | --- | --- |
 | D1 | **One monorepo, one folder per responsibility** (see `README.md` folder guide) | Agents and humans can find things without ambiguity | Accepted |
-| D2 | **Public site and internal app are separate frontends**: `uis/website` and `uis/backoffice` | Different users, auth, layout and release pace | Accepted. Backoffice not created yet |
-| D3 | **One centralized FastAPI backend** under `services/` (planned `services/api/`) with one router per domain (locations, menus, sales, customers, suppliers, telemetry). Extract a separate worker only when it really has to run outside the API | Template guidance: keep complexity low, avoid early microservices | Accepted. Not created yet. Internal structure proposed in [`docs/ARCHITECTURE_PROPOSAL.md`](../docs/ARCHITECTURE_PROPOSAL.md) (pending CTO review) |
+| D2 | **Public site and internal app are separate frontends**: `uis/website` and `uis/backoffice` | Different users, auth, layout and release pace | Accepted. Backoffice created in Milestone 6 |
+| D3 | **One centralized FastAPI backend** under `services/api/` with one router per domain. Extract a separate worker only when it really has to run outside the API | Template guidance: keep complexity low, avoid early microservices | Accepted. Incident router created in Milestone 6 |
 | D4 | **Domain logic is pure TypeScript in `packages/`**, separate from UI and transport | Testable and reusable by the backoffice and other consumers | Accepted (`packages/brasaland-operations`) |
 | D5 | **Money is always a `Price { USD, COP }`**, not a single number. Conversion uses a **fixed rate of 1 USD = 4000 COP** through `convertCurrency` | Two-currency business; the briefing fixes the rate | Accepted. Revisit when a real FX source exists |
 | D6 | **Date-dependent functions take an injectable date** (`referenceDate`, `currentYear`) that defaults to today | Deterministic tests, pure functions | Accepted |
 | D7 | **Per-project npm**, with no root workspace for now | The template ships without one. Adding one is a cross-cutting change | Accepted. Changing it needs confirmation |
 | D8 | **Agent configuration lives in `AGENTS.md`, `.agents/` and `memory-bank/`.** It is kept separate from product AI code in `agents/`, `skills/` and `mcps/` | Don't mix tooling config with product code | Accepted (Milestone 4) |
+| D9 | **Incident CSV rules and metrics live once in `services/api/app/domains/incidents/analysis.py`.** The terminal script and API both import this Python module | One validation and metric implementation for terminal, API and web consumers | Accepted (Milestone 6) |
+| D10 | **The incident backoffice starts as dependency-free HTML/CSS/JavaScript** and uses the same paper/ink/flame/olive visual system as the public site and Talent Tracker | The upload workflow needs no framework state and avoids an unnecessary dependency | Accepted (Milestone 6) |
 
 ## Technical constraints
 
@@ -47,6 +51,6 @@ Last updated: 2026-11-25
 
 ## Known issues / tech debt
 
-- `.devcontainer/post-create.sh` runs `uv sync`, but there is no `pyproject.toml` yet. It may fail until the Python API is created.
+- `.devcontainer/post-create.sh` runs `uv sync` at the repository root; the API Python project is in `services/api/`, so its dependency install is run from that folder.
 - `packages/shared` has no `README.md` and is still a placeholder. Domain types live in `packages/brasaland-operations/src/types/models.ts`. Move them into shared types only when a second consumer (backoffice or API client) needs them.
 - `uis/talent-pipeline-tracker` is an internal tool that sits outside `uis/backoffice`. Whether to merge it into the backoffice is an open question (see [`activeContext.md`](./activeContext.md)).
