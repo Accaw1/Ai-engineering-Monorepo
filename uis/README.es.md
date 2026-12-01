@@ -7,6 +7,10 @@ Los dos proyectos principales que se almacenan aquí son:
 - **`website`** — la presencia web pública de la compañía.
 - **`backoffice`** — la aplicación interna de administración. Es el lugar ideal para desarrollar múltiples soluciones dentro de un mismo proyecto: autenticación, gestión de personas, gestión de operaciones, comunicación interna y otras capacidades de back-office.
 
+El **Backoffice de Brasaland** está en [`backoffice/`](./backoffice/README.md).
+Su primera página de Operaciones permite subir CSV de incidentes, mostrar la
+validación y las métricas resumidas, y descargar los resultados analizados.
+
 Organiza `uis/` por **distintas áreas de la compañía** — cada subcarpeta agrupa un ámbito diferente (por ejemplo, web pública frente a operaciones internas) e incluye su propia documentación técnica y funcional.
 
 - **Propósito principal**: centralizar en un único lugar todas las aplicaciones frontend que dan soporte a los casos de uso de la compañía.

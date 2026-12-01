@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Brasaland internal incident CSV analysis dashboard"
+    />
+    <title>Incident Analysis | Brasaland Backoffice</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="/" aria-label="Brasaland backoffice home">
+          <span class="brand-mark" aria-hidden="true">B</span>
+          <span>brasaland<small>Operations backoffice</small></span>
+        </a>
+        <nav aria-label="Main navigation">
+          <p class="nav-label">Operations</p>
+          <a class="nav-item active" href="#incidents" aria-current="page">
+            <span aria-hidden="true">◫</span>
+            Incident analysis
+          </a>
+        </nav>
+        <div class="sidebar-footer">
+          <strong>Felipe Guerrero</strong>
+          <span>Operations Director</span>
+        </div>
+      </aside>
+
+      <main id="incidents">
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Operations workspace</p>
+            <h1>Incident analysis</h1>
+            <p class="lede">
+              Validate an internal CSV and turn one million potential rows into
+              trustworthy, exportable metrics.
+            </p>
+          </div>
+          <span class="environment-badge">Internal use</span>
+        </header>
+
+        <section class="upload-card" aria-labelledby="upload-title">
+          <div class="section-heading">
+            <span class="step">01</span>
+            <div>
+              <h2 id="upload-title">Upload incident report</h2>
+              <p>UTF-8 CSV · 9 required columns · data stays in Brasaland systems</p>
+            </div>
+          </div>
+
+          <div
+            id="drop-zone"
+            class="drop-zone"
+            role="button"
+            tabindex="0"
+            aria-controls="file-input"
+            aria-describedby="file-help"
+          >
+            <div class="upload-icon" aria-hidden="true">↑</div>
+            <h3>Drop your CSV here</h3>
+            <p>or choose a file from your computer</p>
+            <label class="file-button" for="file-input">Choose CSV</label>
+            <input id="file-input" type="file" accept=".csv,text/csv" hidden />
+            <p id="file-help" class="file-help">Maximum processing stays on the internal API.</p>
+          </div>
+
+          <div id="selected-file" class="selected-file" hidden>
+            <div>
+              <strong id="file-name"></strong>
+              <span id="file-size"></span>
+            </div>
+            <button id="remove-file" class="icon-button" type="button" aria-label="Remove selected file">
+              ×
+            </button>
+          </div>
+
+          <div id="upload-feedback" class="feedback" role="status" aria-live="polite"></div>
+          <button id="analyze-button" class="primary-button" type="button" disabled>
+            Analyze incidents
+          </button>
+        </section>
+
+        <section id="results" class="results-section" aria-labelledby="results-title" hidden>
+          <div class="results-heading">
+            <div>
+              <p class="eyebrow">Analysis complete</p>
+              <h2 id="results-title">Operational summary</h2>
+              <p id="results-source"></p>
+            </div>
+            <button id="export-button" class="secondary-button" type="button">
+              Download CSV
+            </button>
+          </div>
+
+          <div id="alert-summary" class="alert-summary" role="status"></div>
+          <div id="summary-cards" class="summary-grid"></div>
+
+          <div class="analysis-grid">
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>Breakdown by category</h3>
+                <span>Valid records</span>
+              </div>
+              <div id="category-chart" class="bar-list"></div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-heading">
+                <h3>Breakdown by status</h3>
+                <span>Valid records</span>
+              </div>
+              <div id="status-chart" class="bar-list"></div>
+            </article>
+
+            <article class="panel satisfaction-panel">
+              <div class="panel-heading">
+                <h3>Satisfaction index</h3>
+                <span>Closed cases</span>
+              </div>
+              <div id="satisfaction-summary"></div>
+              <div id="score-distribution" class="score-distribution"></div>
+            </article>
+
+            <article class="panel invalid-panel">
+              <div class="panel-heading">
+                <h3>Invalid record reasons</h3>
+                <span>Excluded from metrics</span>
+              </div>
+              <div id="invalid-breakdown"></div>
+            </article>
+          </div>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

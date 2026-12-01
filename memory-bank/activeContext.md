@@ -1,17 +1,16 @@
 # Active Context — What We're Working On Now
 
-Last updated: 2026-11-25
+Last updated: 2026-12-01
 
 > Short-lived context: current focus, recent decisions and open questions. Rewrite this file whenever the focus changes. Long-term history goes in [`progress.md`](./progress.md).
 
 ## Current focus
 
-**Milestone 5: Backend architecture proposal** (branch `feature/architecture-proposal`). Before anyone builds the central API, the CTO asked for a written proposal on how to structure the backend:
+**Milestone 6: Incident report analysis** (branch `feature/incidents-analysis`):
 
-- [`docs/ARCHITECTURE_PROPOSAL.md`](../docs/ARCHITECTURE_PROPOSAL.md): pattern, folder and module structure for `services/api/`, FastAPI routers per domain, frontend/backend separation (API contract, environment variables, CORS), initial technical decisions and risks
-- Listed in `docs/README.md` and `docs/README.es.md`
-
-No application code in this milestone. `services/api/` is still not created.
+- [`scripts/analyze.py`](../scripts/analyze.py) validates the 100-row fixture and matches every expected value in the supplied incident briefing.
+- [`services/api`](../services/api) accepts multipart CSV uploads and exports the latest aggregate result. It does not retain customer-level rows.
+- [`uis/backoffice`](../uis/backoffice) accepts file-picker and drag-and-drop uploads, displays validation warnings and metrics, and uses the established Brasaland palette and typography.
 
 ## What the proposal says (pending CTO review, not accepted decisions yet)
 
@@ -23,21 +22,20 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 
 ## Recent decisions
 
-- Coding-agent config (`AGENTS.md`, `.agents/`, `memory-bank/`) is kept separate from product AI folders (`agents/`, `skills/`, `mcps/`). See D8 in [`techContext.md`](./techContext.md).
-- Application placement is fixed: public site → `uis/website`, internal app → `uis/backoffice`, APIs → `services/`. See [`systemPatterns.md`](./systemPatterns.md).
-- `CLAUDE.md` only imports `AGENTS.md`, so every tool reads the same protocol.
-- Cross-cutting architecture documents live in `docs/`.
+- The terminal script and API share one Python analyzer; validation and metric code is not duplicated.
+- The static backoffice uses the same paper/ink/flame/olive palette and DM Sans / DM Serif Display typography as existing UIs.
+- The canonical fixture is `scripts/incidents-brasaland.csv`; tests prove the required 100-row parity.
 
 ## Open questions (ask the developer; don't decide alone)
 
 1. Should `uis/talent-pipeline-tracker` move into `uis/backoffice` once the backoffice exists?
-2. Which backoffice stack? The Next.js used by the Talent Tracker is the likely candidate, but it is not decided.
+2. Should a later backoffice feature introduce a frontend framework, or continue extending the dependency-free app?
 3. When do we add a root workspace (pnpm/npm workspaces) and `docker-compose.yml`?
 4. When should the fixed 1 USD = 4000 COP rate be replaced by a real FX source?
 5. **API vs TypeScript domain rules:** `systemPatterns.md` says the API must reuse the validation rules in `packages/brasaland-operations`, but the API is Python. The proposal suggests a Python re-implementation checked against shared test vectors in `shared/`. Needs CTO confirmation.
 6. **Time zones:** the proposal moves daily aggregates from the runtime's local zone to per-location zones. That changes an existing rule.
-7. **Database, Python project file and authentication** for `services/api` (see §10 of the proposal).
+7. **Database, persistence and authentication** for `services/api` before real customer files are processed.
 
 ## Next immediate step
 
-Merge this PR, get the CTO's answers to the proposal's open questions, then record the accepted decisions and create `services/api/` from an up-to-date `main`.
+Merge the incident analysis PR, then choose production persistence and authentication for the API.

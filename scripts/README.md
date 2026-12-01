@@ -6,3 +6,14 @@ This folder contains **helper scripts** for the monorepo: development automation
 - **Recommendation**: document each script (what it does, parameters, requirements, usage examples) and keep them reproducible (and safe) across environments.
 
 > _Spanish version: [README.es.md](./README.es.md)._
+
+## Incident analysis
+
+Run the shared Brasaland incident validator from the repository root:
+
+```sh
+python scripts/analyze.py scripts/incidents-brasaland.csv
+```
+
+The script prints record, category, status, validation, and satisfaction
+metrics. Confirm the interactive CSV prompt with `y` to create `results.csv`.

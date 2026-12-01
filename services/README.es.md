@@ -6,3 +6,8 @@ Cada subcarpeta dentro de `services/` debe corresponder a **un servicio concreto
 
 - **Propósito principal**: centralizar toda la lógica backend, APIs y consumidores de colas que dan soporte a los casos de uso de la compañía.
 - **Recomendación**: documenta en este archivo (o en sub-READMEs) los servicios que vayas añadiendo, su objetivo, tecnología usada y cómo ejecutarlos.
+
+## Proyectos
+
+- [`api/`](./api/README.md) — servicio FastAPI centralizado. Actualmente
+  ofrece validación de CSV de incidentes, métricas resumidas y exportación CSV.

@@ -8,3 +8,8 @@ Each subfolder inside `services/` must correspond to **one specific service** (f
 - **Recommendation**: document in this file (or in sub-READMEs) the services you add, their objective, the technology used, and how to run them.
 
 > _Spanish version: [README.es.md](./README.es.md)._
+
+## Projects
+
+- [`api/`](./api/README.md) — centralized FastAPI service. It currently
+  provides incident CSV validation, summary metrics, and CSV export.
