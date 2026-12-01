@@ -83,7 +83,10 @@ a:focus-visible,
   border-radius: 50%;
   color: #fff;
   background: var(--flame);
-  font-size: 21px;
+  font-family: "DM Serif Display", Georgia, serif;
+  font-size: 20px;
+  font-weight: 400;
+  line-height: 1;
 }
 
 .brand small {
