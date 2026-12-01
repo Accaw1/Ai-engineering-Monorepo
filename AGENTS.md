@@ -43,7 +43,9 @@ No code reaches a commit without passing these steps **in order**. Don't skip or
    | Touched | Command(s) |
    | --- | --- |
    | `packages/brasaland-operations/**` | `npm run check` |
+   | `services/api/**` | `uv run python -m unittest discover -s tests -v` |
    | `uis/website/**` | `npm test && npm run build` |
+   | `uis/backoffice/**` | `node --check app.js` |
    | `uis/talent-pipeline-tracker/**` | `npm run lint && npm run build` |
    | New project (`uis/backoffice`, `services/api`, …) | Its own test/lint/build commands, documented in its README and added to this table |
 

@@ -11,6 +11,9 @@ The Brasaland public website is in [`website/`](./website/README.md). It provide
 
 The **Talent Pipeline Tracker** is in [`talent-pipeline-tracker/`](./talent-pipeline-tracker/README.md). It is the internal People & Culture tool for managing candidates in the Executive Assistant search (Next.js + TypeScript, consuming the Talent Tracker API); see its README for setup.
 
+The **Brasaland Backoffice** is in [`backoffice/`](./backoffice/README.md). Its
+first Operations page uploads incident CSV files, shows validation and summary
+metrics, and downloads the analyzed results.
 
 Organize `uis/` by **different concerns** — each subfolder covers a distinct area of the company (for example, public web vs internal operations) and includes its own technical and functional documentation.
 
