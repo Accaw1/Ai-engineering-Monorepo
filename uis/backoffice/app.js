@@ -1,4 +1,6 @@
-const API_BASE_URL = "http://localhost:8000";
+const apiUrlOverride = new URLSearchParams(window.location.search).get("api");
+const API_BASE_URL =
+  apiUrlOverride || window.BRASALAND_API_URL || "http://localhost:8000";
 const INVALID_LABELS = {
   missing_incident_id: "Missing incident ID",
   invalid_incident_id: "Invalid incident ID format",
@@ -194,6 +196,7 @@ async function analyzeFile() {
     const response = await fetch(`${API_BASE_URL}/api/incidents/analyze`, {
       method: "POST",
       body: formData,
+      signal: AbortSignal.timeout(30_000),
     });
     const payload = await response.json();
     if (!response.ok) {
@@ -203,9 +206,11 @@ async function analyzeFile() {
     setFeedback("Analysis complete. Results are ready below.", "success");
   } catch (error) {
     setFeedback(
-      error instanceof Error
-        ? error.message
-        : "Unable to reach the Brasaland API.",
+      error instanceof DOMException && error.name === "TimeoutError"
+        ? "The analysis request timed out. Confirm the Brasaland API is running."
+        : error instanceof Error
+          ? error.message
+          : "Unable to reach the Brasaland API.",
       "error",
     );
   } finally {
