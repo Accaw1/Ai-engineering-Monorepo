@@ -11,3 +11,5 @@ Cada subcarpeta dentro de `services/` debe corresponder a **un servicio concreto
 
 - [`api/`](./api/README.md) — servicio FastAPI centralizado. Actualmente
   ofrece validación de CSV de incidentes, métricas resumidas y exportación CSV.
+- [`api/`](./api/README.md#supplier-directory) también ofrece el directorio
+  de proveedores con TinyDB y su carga inicial.

@@ -1,6 +1,6 @@
 # System Patterns — Where Code Goes and How It Fits
 
-Last updated: 2026-12-01
+Last updated: 2026-12-03
 
 > Technical context: the monorepo map and placement rules. This file is enforced by [`.agents/rules/monorepo-structure.md`](../.agents/rules/monorepo-structure.md). Read the `README.md` of a folder before adding anything to it.
 
@@ -58,3 +58,7 @@ Defined in `packages/brasaland-operations/src/types/models.ts`, following `BRIEF
 - `MenuItem` (`ITEM-…`), `SaleTransaction` (`TXN-YYYY-NNNNN`), `Location` (`LOC-CITY-NN`), `WasteRecord`. All money fields are `Price { USD; COP }`.
 - Enum strings are exact and case-sensitive: `"Credit card"`, `"Digital wallet"`, `"Temporarily closed"`, `"Under renovation"`, `"Cooking error"`, `"Customer return"`.
 - Validation rules (prices > 0 in both currencies, prepTime 1–60, openingYear 2008–current year, etc.) live in `utils/validations.ts`. The API and backoffice must **reuse** them, not re-implement them.
+- Supplier directory records are a separate contract: `rate_per_unit` is a
+  positive amount in COP for Colombia or USD for USA, with a UTC last-rate
+  update timestamp. This approved supplier-specific exception does not alter
+  the operations `Price` model (D11 in `techContext.md`).

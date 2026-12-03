@@ -10,6 +10,13 @@ metrics, and downloads the latest result from
 `GET /api/incidents/results/export`. Customer rows and identifiers are never
 rendered in the interface.
 
+## Supplier directory
+
+The Suppliers navigation item opens `suppliers.html`. The page loads the
+supplier directory from the API, filters by country and category, registers
+suppliers, and updates rates and active/suspended status. Rates are displayed
+in the supplier's market currency. Start the API before opening the page.
+
 ## Run locally
 
 Start the API first:
@@ -35,4 +42,5 @@ this folder with:
 
 ```sh
 node --check app.js
+node --check suppliers.js
 ```
