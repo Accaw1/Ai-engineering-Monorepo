@@ -1,6 +1,6 @@
 # Progress — State of Development
 
-Last updated: 2026-12-01
+Last updated: 2026-12-03
 
 > What exists, what works, what's next. Update this file in the same branch as any change to product folders (enforced by the [`update-memory-bank`](../.agents/skills/update-memory-bank/SKILL.md) skill).
 
@@ -20,7 +20,7 @@ Last updated: 2026-12-01
 
 | Started | Milestone | Deliverable | Paths |
 | --- | --- | --- | --- |
-| — | — | — | — |
+| 2026-12-03 | Supplier directory | TinyDB supplier API, initial import and procurement backoffice | `services/api/`, `uis/backoffice/` |
 
 ## What works today
 
@@ -30,11 +30,13 @@ Last updated: 2026-12-01
 - Incident analyzer tests match 100 total, 96 valid, 4 invalid, all category/status counts and a 3.46 satisfaction average.
 - FastAPI accepts incident CSV uploads and exports the latest aggregate as `results.csv`.
 - Backoffice uploads files through a picker or drag-and-drop and displays all required metrics.
+- The supplier API seeds 15 records, validates country currencies, and supports
+  filters, rate updates and status changes; the backoffice provides the directory.
 
 ## Not built yet
 
-- `services/api` has incident analysis only; persistence, authentication and the other central domains remain unbuilt.
-- `uis/backoffice` has incident analysis only; other internal Operations views remain unbuilt.
+- `services/api` lacks authentication, production persistence and the other central domains.
+- Other internal Operations views beyond incidents and suppliers remain unbuilt.
 - No data pipelines, agents, MCP servers, workflows, infra or root `docker-compose.yml`.
 
 ## Planned next steps (in rough priority order)

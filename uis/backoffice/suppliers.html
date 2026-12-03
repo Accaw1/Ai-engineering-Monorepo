@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Brasaland supplier directory" />
+    <title>Suppliers | Brasaland Backoffice</title>
+    <link rel="stylesheet" href="./styles.css" />
+    <script type="module" src="./suppliers.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <a class="brand" href="./index.html" aria-label="Brasaland backoffice home">
+          <span class="brand-mark" aria-hidden="true">B</span>
+          <span>brasaland<small>Operations backoffice</small></span>
+        </a>
+        <nav aria-label="Main navigation">
+          <a class="nav-item" href="./index.html">Incident analysis</a>
+          <a class="nav-item active" href="./suppliers.html" aria-current="page">Suppliers</a>
+        </nav>
+        <div class="sidebar-footer">
+          <strong>Procurement</strong>
+          <span>Supplier directory</span>
+        </div>
+      </aside>
+
+      <main>
+        <header class="page-header">
+          <div>
+            <p class="eyebrow">Procurement workspace</p>
+            <h1>Supplier directory</h1>
+            <p class="lede">Manage suppliers and current rates across both markets.</p>
+          </div>
+          <span class="environment-badge">Internal use</span>
+        </header>
+
+        <section class="upload-card" aria-labelledby="directory-title">
+          <h2 id="directory-title">All suppliers</h2>
+          <div class="supplier-filters">
+            <label>Country
+              <select id="filter-country">
+                <option value="">All countries</option>
+                <option value="Colombia">Colombia</option>
+                <option value="USA">USA</option>
+              </select>
+            </label>
+            <label>Category
+              <select id="filter-category"><option value="">All categories</option></select>
+            </label>
+          </div>
+          <p id="directory-feedback" class="feedback" role="status" aria-live="polite"></p>
+          <div class="table-scroll">
+            <table class="supplier-table">
+              <thead>
+                <tr><th>Name</th><th>Country</th><th>Categories</th><th>Rate per unit</th><th>Status</th><th>Actions</th></tr>
+              </thead>
+              <tbody id="supplier-rows"></tbody>
+            </table>
+          </div>
+        </section>
+
+        <section class="upload-card" aria-labelledby="register-title">
+          <h2 id="register-title">Register a supplier</h2>
+          <p class="lede">Rates use COP in Colombia and USD in the USA.</p>
+          <form id="supplier-form" class="supplier-form">
+            <label>Name <input name="name" required maxlength="200" /></label>
+            <label>Country
+              <select name="country" required>
+                <option value="">Choose a country</option>
+                <option value="Colombia">Colombia</option>
+                <option value="USA">USA</option>
+              </select>
+            </label>
+            <label>Categories <select name="categories" multiple required size="5"></select>
+              <small>Choose at least one; hold Ctrl or Command to select more.</small>
+            </label>
+            <label>Rate per unit <input name="rate_per_unit" type="number" min="0" step="any" required /></label>
+            <label>Status
+              <select name="status" required>
+                <option value="active">Active</option>
+                <option value="suspended">Suspended</option>
+              </select>
+            </label>
+            <label>Contact email <input name="contact_email" type="email" /></label>
+            <label class="supplier-notes">Notes <textarea name="notes" rows="3"></textarea></label>
+            <div class="supplier-notes">
+              <p id="form-feedback" class="feedback" role="status" aria-live="polite"></p>
+              <button class="primary-button" type="submit">Register supplier</button>
+            </div>
+          </form>
+        </section>
+      </main>
+    </div>
+  </body>
+</html>

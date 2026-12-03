@@ -28,8 +28,94 @@ body {
 }
 
 button,
-input {
+input,
+select,
+textarea {
   font: inherit;
+}
+
+.supplier-filters,
+.supplier-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.supplier-filters label,
+.supplier-form label {
+  display: grid;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.supplier-form small {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.supplier-filters select,
+.supplier-form input,
+.supplier-form select,
+.supplier-form textarea,
+.supplier-table input {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  background: var(--surface);
+}
+
+.supplier-notes {
+  grid-column: 1 / -1;
+}
+
+.table-scroll {
+  overflow-x: auto;
+}
+
+.supplier-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.supplier-table th,
+.supplier-table td {
+  padding: 12px 8px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+  vertical-align: middle;
+}
+
+.supplier-table input {
+  width: 100px;
+}
+
+.supplier-table .secondary-button {
+  min-height: 32px;
+  margin: 3px;
+  padding: 5px 10px;
+  white-space: nowrap;
+}
+
+.supplier-status {
+  display: inline-block;
+  padding: 5px 9px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.supplier-status.active {
+  color: var(--green);
+  background: var(--green-soft);
+}
+
+.supplier-status.suspended {
+  color: var(--red);
+  background: #fff1e8;
 }
 
 button,
@@ -616,6 +702,11 @@ h3 {
 }
 
 @media (max-width: 520px) {
+  .supplier-filters,
+  .supplier-form {
+    grid-template-columns: 1fr;
+  }
+
   .sidebar {
     justify-content: center;
   }

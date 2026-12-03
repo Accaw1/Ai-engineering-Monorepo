@@ -15,6 +15,9 @@ The **Brasaland Backoffice** is in [`backoffice/`](./backoffice/README.md). Its
 first Operations page uploads incident CSV files, shows validation and summary
 metrics, and downloads the analyzed results.
 
+The backoffice also includes a supplier directory with country and category
+filters, registration, rate updates, and supplier suspension.
+
 Organize `uis/` by **different concerns** — each subfolder covers a distinct area of the company (for example, public web vs internal operations) and includes its own technical and functional documentation.
 
 - **Main purpose**: to centralize in a single place all frontend applications that support the company's use cases.

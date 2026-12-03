@@ -13,3 +13,5 @@ Each subfolder inside `services/` must correspond to **one specific service** (f
 
 - [`api/`](./api/README.md) — centralized FastAPI service. It currently
   provides incident CSV validation, summary metrics, and CSV export.
+- [`api/`](./api/README.md#supplier-directory) also provides the TinyDB-backed
+  supplier directory and its seeder.

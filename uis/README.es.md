@@ -11,6 +11,9 @@ El **Backoffice de Brasaland** está en [`backoffice/`](./backoffice/README.md).
 Su primera página de Operaciones permite subir CSV de incidentes, mostrar la
 validación y las métricas resumidas, y descargar los resultados analizados.
 
+El backoffice también incluye un directorio de proveedores con filtros por
+país y categoría, registro, actualización de tarifas y suspensión.
+
 Organiza `uis/` por **distintas áreas de la compañía** — cada subcarpeta agrupa un ámbito diferente (por ejemplo, web pública frente a operaciones internas) e incluye su propia documentación técnica y funcional.
 
 - **Propósito principal**: centralizar en un único lugar todas las aplicaciones frontend que dan soporte a los casos de uso de la compañía.

@@ -1,6 +1,6 @@
 # Tech Context — Stack, Decisions and Constraints
 
-Last updated: 2026-12-01
+Last updated: 2026-12-03
 
 > Technical context. Where code goes is defined in [`systemPatterns.md`](./systemPatterns.md). Business context is in [`projectbrief.md`](./projectbrief.md).
 
@@ -18,8 +18,8 @@ Last updated: 2026-12-01
 | `uis/website` | Public Brasaland site: landing `/`, Brasa Points signup `/application.html`, contact `/contact.html` (Milestone 1) | Vite 7, Tailwind CSS 4, semantic HTML, vanilla JS. **No backend**. Forms validate and confirm locally and store nothing | `npm install` · `npm test` (node --test) · `npm run build` |
 | `packages/brasaland-operations` | `@repo/brasaland-operations`: domain types + sales/waste/margin/scoring/validation logic (Milestone 2) | TypeScript 5.7 (strict), tsx, `node:test`, http-server test page | `npm install` · `npm run check` (typecheck + tests) |
 | `uis/talent-pipeline-tracker` | People & Culture candidate tracker for the Executive Assistant search (Milestone 3) | **Next.js 16.4** (App Router), React 19.3, TypeScript, Tailwind 4. Consumes the external Talent Tracker API (`NEXT_PUBLIC_API_URL`) | `npm install` · `npm run lint` · `npm run build` |
-| `services/api` | Central Brasaland service; incident CSV upload, validation, aggregate metrics and CSV export (Milestone 6) | Python 3.11+, FastAPI, Uvicorn, python-multipart | `uv sync` · `uv run python -m unittest discover -s tests -v` |
-| `uis/backoffice` | Internal Operations interface; incident CSV upload and results page (Milestone 6) | Semantic HTML, CSS, vanilla JavaScript using the shared Brasaland palette | `node --check app.js` |
+| `services/api` | Central Brasaland service; incident analysis and supplier directory | Python 3.11+, FastAPI, Uvicorn, python-multipart, TinyDB | `uv sync` · `uv run seed` · `uv run python -m unittest discover -s tests -v` |
+| `uis/backoffice` | Internal Operations interface; incident analysis and supplier directory | Semantic HTML, CSS, vanilla JavaScript using the shared Brasaland palette | `node --check app.js` · `node --check suppliers.js` |
 | `packages/shared` | `@repo/shared-types`: shared type placeholder (`Id`, `BaseEntity`) | TypeScript (no build) | — |
 | `skills/data-analysis` | Product skill: pandas cleaning script + metrics reference | Python | — |
 
@@ -37,6 +37,7 @@ Last updated: 2026-12-01
 | D8 | **Agent configuration lives in `AGENTS.md`, `.agents/` and `memory-bank/`.** It is kept separate from product AI code in `agents/`, `skills/` and `mcps/` | Don't mix tooling config with product code | Accepted (Milestone 4) |
 | D9 | **Incident CSV rules and metrics live once in `services/api/app/domains/incidents/analysis.py`.** The terminal script and API both import this Python module | One validation and metric implementation for terminal, API and web consumers | Accepted (Milestone 6) |
 | D10 | **The incident backoffice starts as dependency-free HTML/CSS/JavaScript** and uses the same paper/ink/flame/olive visual system as the public site and Talent Tracker | The upload workflow needs no framework state and avoids an unnecessary dependency | Accepted (Milestone 6) |
+| D11 | **Supplier rates use a positive amount and the supplier's market currency**, stored in TinyDB with a UTC last-rate-update timestamp. This is a supplier-specific exception to D5, not a change to the operations `Price` contract | The supplier milestone specifies country-currency rates; the developer approved this exception and TinyDB on 2026-12-03 | Accepted for the supplier directory; use one API worker and do not run the seeder concurrently |
 
 ## Technical constraints
 

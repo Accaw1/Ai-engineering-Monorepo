@@ -1,16 +1,19 @@
 # Active Context — What We're Working On Now
 
-Last updated: 2026-12-01
+Last updated: 2026-12-03
 
 > Short-lived context: current focus, recent decisions and open questions. Rewrite this file whenever the focus changes. Long-term history goes in [`progress.md`](./progress.md).
 
 ## Current focus
 
-**Milestone 6: Incident report analysis** (branch `feature/incidents-analysis`):
+**Supplier directory** (branch `feature/supplier-directory`):
 
-- [`scripts/analyze.py`](../scripts/analyze.py) validates the 100-row fixture and matches every expected value in the supplied incident briefing.
-- [`services/api`](../services/api) accepts multipart CSV uploads and exports the latest aggregate result. It does not retain customer-level rows.
-- [`uis/backoffice`](../uis/backoffice) accepts file-picker and drag-and-drop uploads, displays validation warnings and metrics, and uses the established Brasaland palette and typography.
+- [`services/api`](../services/api) exposes the TinyDB supplier directory,
+  validates the supplier-specific currency contract, and seeds the 15 supplied records.
+- [`uis/backoffice`](../uis/backoffice) provides a supplier directory alongside
+  the incident analysis workflow.
+- TinyDB is a single-process development solution; authentication, production
+  persistence and backups remain necessary before deployment.
 
 ## What the proposal says (pending CTO review, not accepted decisions yet)
 
@@ -34,8 +37,8 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 4. When should the fixed 1 USD = 4000 COP rate be replaced by a real FX source?
 5. **API vs TypeScript domain rules:** `systemPatterns.md` says the API must reuse the validation rules in `packages/brasaland-operations`, but the API is Python. The proposal suggests a Python re-implementation checked against shared test vectors in `shared/`. Needs CTO confirmation.
 6. **Time zones:** the proposal moves daily aggregates from the runtime's local zone to per-location zones. That changes an existing rule.
-7. **Database, persistence and authentication** for `services/api` before real customer files are processed.
+7. **Production database, backups and authentication** for `services/api` before real customer files are processed.
 
 ## Next immediate step
 
-Merge the incident analysis PR, then choose production persistence and authentication for the API.
+Review the supplier directory PR, then choose production persistence and authentication for the API.
