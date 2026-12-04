@@ -1,6 +1,6 @@
 # Product Context — Users, Departments and Needs
 
-Last updated: 2026-11-17
+Last updated: 2026-12-04
 
 > Business context: who uses what we build and why. Extends [`projectbrief.md`](./projectbrief.md). Source: [`CONTEXT.md`](../CONTEXT.md).
 
@@ -13,7 +13,7 @@ Every feature should trace back to one of these rows. If a request doesn't fit a
 | Restaurant Operations | Felipe Guerrero | Locations run in isolation. Orders by WhatsApp. Paper/Excel shift reports | Real-time sales dashboard per location (COP + USD). Ingredient ordering from sales history + stock. Alert when a location shows no sales during opening hours | `uis/backoffice` (UI) · `services/` (API) · `workflows/` (alerts) · `packages/brasaland-operations` (logic) |
 | Procurement & Suppliers | Lucía Fernández | ~20 suppliers, negotiation by email/Excel. Price changes found on the invoice | Supplier platform with price history + alerts. Consolidated purchasing across both markets | `uis/backoffice` · `services/` |
 | Marketing & Digital Experience | Camila Ospina | 2019 website, no online orders, 2.8-star app. Stamp-card loyalty with no data | Digital loyalty + ordering app. Customer CRM. Personalisation engine | `uis/website` (public) · `uis/backoffice` (CRM) · `services/` · `agents/` |
-| People & Culture | Ashley Turner | 115 people, 2 labour regimes, HR by email/Excel. Manual onboarding with high kitchen turnover | HR portal (holidays, absences). Automated onboarding. HR KPI dashboard (turnover, absenteeism, time-to-fill) by country | `uis/backoffice` (today: `uis/talent-pipeline-tracker`) · `services/` · `workflows/` |
+| People & Culture | Ashley Turner | 115 people, 2 labour regimes, HR by email/Excel. Manual onboarding with high kitchen turnover | HR portal (holidays, absences). Automated onboarding. HR KPI dashboard (turnover, absenteeism, time-to-fill) by country | `uis/backoffice` (talent pipeline) · `services/` · `workflows/` |
 | Training & Quality Standards | Jake Morrison | Recipes in a Google Drive nobody can navigate. Updates take days in 2 languages | Searchable recipe catalogue. Onboarding path. Push recipe updates to all 14 locations. ES/EN | `uis/backoffice` · `services/` · `agents/` (RAG) |
 | Technology | Nicolás Park | Static site, old app, unconnected POS per country, spreadsheets | Central API (locations, menus, sales, customers, suppliers). Real-time telemetry. Data pipeline feeding dashboards | `services/` · `data/pipelines` · `infra/` |
 | Executive Direction | Mariana Restrepo | Decisions from calls, Tuesday PDFs and intuition | Executive dashboard (chain sales in USD + COP). Natural-language AI assistant. Automated weekly report every Monday 7am | `uis/backoffice` · `agents/` · `workflows/` |

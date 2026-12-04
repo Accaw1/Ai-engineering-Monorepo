@@ -9,7 +9,7 @@ The two main projects stored here are:
 
 The Brasaland public website is in [`website/`](./website/README.md). It provides the landing page and a locally simulated contact form; see its README for Codespaces run instructions.
 
-The **Talent Pipeline Tracker** is in [`talent-pipeline-tracker/`](./talent-pipeline-tracker/README.md). It is the internal People & Culture tool for managing candidates in the Executive Assistant search (Next.js + TypeScript, consuming the Talent Tracker API); see its README for setup.
+The **Talent Pipeline Tracker** is part of the [`backoffice`](./backoffice/README.md#talent-pipeline). It supports the People & Culture candidate workflow through the protected Brasaland API.
 
 The **Brasaland Backoffice** is in [`backoffice/`](./backoffice/README.md). Its
 first Operations page uploads incident CSV files, shows validation and summary

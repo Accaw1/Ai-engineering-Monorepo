@@ -9,9 +9,9 @@ Last updated: 2026-12-04
 | Path | What goes here | Status | Rules |
 | --- | --- | --- | --- |
 | `uis/website` | **Public corporate website.** Home route `/`. Brand and copy aligned with `CONTEXT.md`/`BRIEFING.md` | **Exists** (Vite + Tailwind) | All public pages go here. Don't start a second public site |
-| `uis/backoffice` | **Internal company app** with its own layout, separate from the public site. Entry view on `/`. Home for operations, procurement, HR, training and executive dashboards | **Exists.** The first page is incident CSV analysis using the shared Brasaland visual system | Extend this app for internal features; don't create sibling dashboards |
+| `uis/backoffice` | **Internal company app** with its own layout, separate from the public site. Entry view on `/`. Home for operations, procurement, HR, training and executive dashboards | **Exists.** Incident and supplier pages plus React talent pipeline | Extend this app for internal features; don't create sibling dashboards |
 | `services/` | **Backend APIs and services.** One centralized FastAPI app (`services/api/`) with domain routers. One subfolder per service | **Exists.** Incident domain uses a router, service, schemas and pure analysis module | Add endpoints to the same API. A new subfolder only for a worker that must run separately. Each service gets a README |
-| `uis/<other>` | Other UIs, each covering a different concern | `uis/talent-pipeline-tracker` exists (Milestone 3) | **Don't add new internal tools as siblings.** New internal features go into `uis/backoffice`. Adding a new `uis/` subfolder needs developer confirmation |
+| `uis/<other>` | Other UIs, each covering a different concern | No separate internal tracker | **Don't add new internal tools as siblings.** New internal features go into `uis/backoffice`. Adding a new `uis/` subfolder needs developer confirmation |
 
 **Forbidden parallel trees.** Never create `apps/`, `frontend/`, `backend/`, `web/`, `client/`, `server/`, `api/` (at root), `src/` (at root), `uis/frontend`, `uis/admin`, `services/backend` or similar folders. Product code also never goes at the repo root.
 
@@ -66,3 +66,6 @@ Defined in `packages/brasaland-operations/src/types/models.ts`, following `BRIEF
   The user's stored UUID is the JWT subject and the `user_uuid` reference for
   future inventory records. Supplier and incident routes require staff roles;
   each uploader's latest incident analysis is isolated in process memory.
+- The talent API stores candidates and notes in a separate TinyDB file and
+  requires manager or admin access. The backoffice talent page uses this API;
+  external records were not automatically imported or deleted.

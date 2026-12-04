@@ -1,6 +1,7 @@
 # Brasaland Backoffice
 
-Dependency-free internal web interface for Brasaland Operations.
+Internal Brasaland interface. Vite serves the existing incident and supplier
+pages and the React/TypeScript talent pipeline.
 
 ## Incident analysis
 
@@ -20,19 +21,29 @@ in the supplier's market currency. Start the API before opening the page.
 Sign in on the Suppliers page with an existing manager or administrator
 account. The page keeps the access token in memory only, sends it on supplier
 requests, and asks for sign-in again if access expires or is revoked. Signing
-out or reloading clears the session. This sign-in applies only to the supplier
-page; incident analysis does not yet send authentication tokens.
+out or reloading clears the session. The supplier and talent pages each have
+their own in-memory session; incident analysis does not yet send tokens.
 
-The supplier page uses `http://localhost:8000` by default. To use another API,
+The supplier and talent pages use `http://localhost:8000` by default. To use another API,
 set `window.BRASALAND_API_URL` in trusted page configuration before loading
-`suppliers.js`. Remote APIs must use HTTPS. The `api` URL query parameter is
-not accepted by this page, so a link cannot redirect credentials to another
+the page's module. Remote APIs must use HTTPS. The `api` URL query parameter is
+not accepted by these pages, so a link cannot redirect credentials to another
 server. For non-local deployments, the API's CORS allowlist must also permit
 the frontend origin.
 
+## Talent pipeline
+
+Open `talent.html` from the backoffice navigation and sign in as a manager or
+administrator. The React view supports candidate search and filtering,
+registration, editing, status/stage updates, and interview notes. It uses
+the protected `/talent/records` API, not the former external tracker API.
+The new candidate database starts empty; no existing records were imported.
+External copies remain in the former service until their ownership and
+removal are resolved.
+
 ## Run locally
 
-Start the API first:
+Use Node 22.12+ and start the API first:
 
 ```sh
 cd services/api
@@ -40,21 +51,23 @@ uv sync
 uv run uvicorn app.main:app --reload --port 8000
 ```
 
-Then serve the static frontend from the repository root:
+Then start the backoffice in a separate terminal from the repository root:
 
 ```sh
-python -m http.server 5173 --directory uis/backoffice
+cd uis/backoffice
+npm install
+npm run dev
 ```
 
 Open `http://localhost:5173`.
 
 ## Check
 
-The frontend has no package dependencies. Validate its JavaScript syntax from
-this folder with:
+From this folder:
 
 ```sh
+npm test
+npm run build
 node --check app.js
 node --check suppliers.js
-node --test supplier-api.test.mjs
 ```

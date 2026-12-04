@@ -6,15 +6,19 @@ Last updated: 2026-12-04
 
 ## Current focus
 
-**Supplier directory authentication** (branch `fix/supplier-auth`):
+**React migration and protected talent pipeline** (branch `feature/talent-backoffice`):
 
-- [`services/api`](../services/api) provides TinyDB users and profiles, JWT
-  login, owner/admin account access, and staff-only supplier and incident routes.
-- The supplier page supports manager/admin sign-in and sends bearer tokens.
-  Incident exports are scoped to the uploader, but the incident page does
-  not yet send authentication tokens.
-- TinyDB is a single-process development solution; production persistence,
-  backups, HTTPS and external rate limiting remain necessary before deployment.
+- The developer chose Vite/React for both frontends, with the tracker integrated
+  into the backoffice, and approved the necessary frontend dependencies.
+- [`services/api`](../services/api) now has manager/admin-only talent endpoints
+  backed by an initially empty TinyDB database. Existing tracker UI validation
+  is enforced by the API, with developer approval.
+- The React talent pipeline is integrated into the backoffice and the
+  standalone tracker was removed. Existing external records remain outside
+  Brasaland login; do not import data until an approved export is available.
+- The website React migration and requested memory-bank reorganization remain.
+  Supplier and talent pages use separate staff sessions; incident analysis
+  still has no authenticated frontend. TinyDB is not production-ready.
 
 ## What the proposal says (pending CTO review, not accepted decisions yet)
 
@@ -32,8 +36,8 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 
 ## Open questions (ask the developer; don't decide alone)
 
-1. Should `uis/talent-pipeline-tracker` move into `uis/backoffice` once the backoffice exists?
-2. Should a later backoffice feature introduce a frontend framework, or continue extending the dependency-free app?
+1. How will approved candidate records be exported and imported into the new database?
+2. How will existing external candidate records be identified and removed safely?
 3. When do we add a root workspace (pnpm/npm workspaces) and `docker-compose.yml`?
 4. When should the fixed 1 USD = 4000 COP rate be replaced by a real FX source?
 5. **API vs TypeScript domain rules:** `systemPatterns.md` says the API must reuse the validation rules in `packages/brasaland-operations`, but the API is Python. The proposal suggests a Python re-implementation checked against shared test vectors in `shared/`. Needs CTO confirmation.
@@ -42,4 +46,5 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 
 ## Next immediate step
 
-Authenticate the incident page, then choose production persistence and deployment protections for the API.
+Authenticate the incident page, migrate the remaining interfaces to React,
+and reorganize the memory bank as requested.

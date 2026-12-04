@@ -17,18 +17,19 @@ Last updated: 2026-12-04
 | 2026-12-01 | M6 — Incident report analysis | Shared CSV validator and metrics, terminal export, FastAPI upload/export endpoints, and an internal upload/results UI | `scripts/analyze.py`, `services/api/`, `uis/backoffice/` |
 | 2026-12-03 | Supplier directory | TinyDB supplier API, initial import and procurement backoffice (PR #7) | `services/api/`, `uis/backoffice/` |
 | 2026-12-04 | API authentication | TinyDB users and profiles, JWT login, account permissions and staff-only internal routes | `services/api/` |
+| 2026-12-04 | Supplier directory fixes | Missing supplier deletion returns 404 across supported TinyDB versions; supplier page uses staff sign-in and bearer tokens (PR #9) | `services/api`, `uis/backoffice` |
 
 ## In progress
 
 | Started | Milestone | Deliverable | Paths |
 | --- | --- | --- | --- |
-| 2026-12-04 | Supplier directory fixes | Missing supplier deletion returns 404; supplier page uses staff sign-in and bearer tokens | `services/api`, `uis/backoffice` |
+| 2026-12-04 | React migration and talent integration | Talent pipeline moved to Vite/React backoffice and protected API; remaining frontend migration and memory-bank reorganization remain | `services/api`, `uis/backoffice`, `uis/website`, `memory-bank` |
 
 ## What works today
 
 - Website builds and its validation tests pass (`uis/website`: `npm test`, `npm run build`).
 - Operations package typechecks and its test suite passes (`packages/brasaland-operations`: `npm run check`).
-- Talent Tracker lints and builds against the public API (`uis/talent-pipeline-tracker`).
+- The backoffice talent pipeline builds with Vite/React and uses the protected Brasaland API.
 - Incident analyzer tests match 100 total, 96 valid, 4 invalid, all category/status counts and a 3.46 satisfaction average.
 - FastAPI accepts incident CSV uploads and exports the latest aggregate as `results.csv`.
 - Backoffice uploads files through a picker or drag-and-drop and displays all required metrics.
@@ -36,6 +37,8 @@ Last updated: 2026-12-04
   filters, rate updates and status changes; the backoffice provides the directory.
 - The API supports JWT login, user and profile management, staff-only suppliers
   and incidents, and per-uploader incident exports.
+- The API exposes manager/admin-only candidate and note operations against a
+  separate, initially empty TinyDB database. No existing records were imported.
 - The supplier page supports manager/admin sign-in, in-memory sessions and
   authenticated list, registration, rate and status requests.
 

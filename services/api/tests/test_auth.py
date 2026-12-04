@@ -11,7 +11,7 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
-from urllib.parse import urlencode
+from urllib.parse import urlencode, urlsplit
 
 from jose import jwt
 
@@ -30,6 +30,7 @@ class AuthApiTests(unittest.TestCase):
         self.env = patch.dict(os.environ, {
             "BRASALAND_AUTH_DB": str(Path(self.temp.name) / "auth.json"),
             "BRASALAND_SUPPLIERS_DB": str(Path(self.temp.name) / "suppliers.json"),
+            "BRASALAND_TALENT_DB": str(Path(self.temp.name) / "talent.json"),
             "JWT_SECRET_KEY": SECRET,
             "ACCESS_TOKEN_EXPIRE_MINUTES": "30",
         })
@@ -51,6 +52,7 @@ class AuthApiTests(unittest.TestCase):
         return asyncio.run(self.async_request(method, path, data, token, content_type))
 
     async def async_request(self, method: str, path: str, data=None, token=None, content_type="application/json"):
+        url = urlsplit(path)
         if content_type == "application/json":
             body = json.dumps(data).encode() if data is not None else b""
         elif content_type == "application/x-www-form-urlencoded":
@@ -75,8 +77,8 @@ class AuthApiTests(unittest.TestCase):
             headers.append((b"authorization", f"Bearer {token}".encode()))
         scope = {
             "type": "http", "asgi": {"version": "3.0", "spec_version": "2.3"},
-            "http_version": "1.1", "method": method, "scheme": "http", "path": path,
-            "raw_path": path.encode(), "query_string": b"", "headers": headers,
+            "http_version": "1.1", "method": method, "scheme": "http", "path": url.path,
+            "raw_path": url.path.encode(), "query_string": url.query.encode(), "headers": headers,
             "client": ("127.0.0.1", 1234), "server": ("127.0.0.1", 8000),
         }
         await self.app(scope, receive, send)
@@ -124,6 +126,61 @@ class AuthApiTests(unittest.TestCase):
         }, content_type="application/x-www-form-urlencoded")
         self.assertEqual(status, 200)
         self.assertEqual(form_token["token_type"], "bearer")
+
+    def test_talent_requires_staff_and_persists_candidate_workflow(self) -> None:
+        path = "/talent/records"
+        candidate = {
+            "full_name": "Sample Candidate", "email": "candidate@example.com",
+            "phone": "+57 300 123 4567", "position": "Assistant",
+            "linkedin_url": None, "cv_url": None, "experience_years": 2.5,
+        }
+        self.assertEqual(self.request("GET", path)[0], 401)
+        self.assertEqual(self.request("GET", path, token=self.user_token)[0], 403)
+        self.assertEqual(self.request("POST", path, candidate, self.user_token)[0], 403)
+        self.assertEqual(self.request("GET", path, token=self.admin_token)[1]["data"], [])
+        auth_store.update_user(self.user.id, UserUpdate(role=Role.MANAGER))
+        self.assertEqual(self.request("GET", path, token=self.user_token)[0], 200)
+        status, created = self.request("POST", path, candidate, self.user_token)
+        self.assertEqual(status, 201)
+        auth_store.update_user(self.user.id, UserUpdate(role=Role.USER))
+        self.assertEqual(created["status"], "received")
+        candidate_path = f"{path}/{created['id']}"
+        self.assertEqual(self.request("GET", candidate_path, token=self.user_token)[0], 403)
+        self.assertEqual(self.request("GET", f"{candidate_path}/notes", token=self.user_token)[0], 403)
+        status, updated = self.request("PATCH", candidate_path, {"stage": "review"}, self.admin_token)
+        self.assertEqual(status, 200)
+        self.assertEqual(updated["stage"], "review")
+        self.assertEqual(self.request("GET", f"{path}?stage=review", token=self.admin_token)[1]["total"], 1)
+        self.assertEqual(self.request("GET", f"{path}?stage=pending", token=self.admin_token)[1]["total"], 0)
+        status, updated = self.request("PUT", candidate_path, {**candidate, "position": "Coordinator"}, self.admin_token)
+        self.assertEqual(status, 200)
+        self.assertEqual(updated["position"], "Coordinator")
+        self.assertEqual(self.request("PATCH", candidate_path, {"status": "unknown"}, self.admin_token)[0], 422)
+        note_path = f"{candidate_path}/notes"
+        self.assertEqual(self.request("POST", note_path, {"content": "   "}, self.admin_token)[0], 422)
+        status, note = self.request("POST", note_path, {"content": "Interview scheduled"}, self.admin_token)
+        self.assertEqual(status, 201)
+        self.assertEqual(self.request("GET", candidate_path, token=self.admin_token)[1]["notes_count"], 1)
+        self.assertEqual(self.request("GET", note_path, token=self.admin_token)[1]["data"][0]["id"], note["id"])
+        self.assertEqual(self.request("DELETE", f"{note_path}/{note['id']}", token=self.user_token)[0], 403)
+        self.assertEqual(self.request("DELETE", f"{note_path}/{note['id']}", token=self.admin_token)[0], 204)
+        self.assertEqual(self.request("GET", candidate_path, token=self.admin_token)[1]["notes_count"], 0)
+        self.assertEqual(self.request("DELETE", f"{note_path}/{note['id']}", token=self.admin_token)[0], 404)
+        self.app = create_app()
+        self.assertEqual(self.request("GET", candidate_path, token=self.admin_token)[1]["stage"], "review")
+        self.assertEqual(self.request("GET", f"{path}/missing", token=self.admin_token)[0], 404)
+
+    def test_talent_rejects_invalid_input_without_echoing_personal_data(self) -> None:
+        path = "/talent/records"
+        invalid = {
+            "full_name": "Private Candidate", "email": "not-an-email",
+            "phone": "123", "position": "Assistant", "experience_years": -1,
+        }
+        status, error = self.request("POST", path, invalid, self.admin_token)
+        self.assertEqual(status, 422)
+        self.assertNotIn("Private Candidate", json.dumps(error))
+        self.assertNotIn("not-an-email", json.dumps(error))
+        self.assertEqual(self.request("GET", path, token=self.admin_token)[1]["data"], [])
 
     def test_tokens_fail_closed(self) -> None:
         expired = jwt.encode({"sub": self.user.id, "exp": datetime.now(timezone.utc) - timedelta(minutes=1)}, SECRET, algorithm="HS256")

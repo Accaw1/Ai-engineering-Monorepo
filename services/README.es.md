@@ -17,3 +17,5 @@ Cada subcarpeta dentro de `services/` debe corresponder a **un servicio concreto
   JWT, cuentas y perfiles en TinyDB y rutas internas solo para personal.
 - [`api/`](./api/README.md#supplier-directory) responde con 404 al eliminar
   un proveedor que no existe.
+- [`api/`](./api/README.md#talent-pipeline-api) ofrece rutas de candidatos y
+  notas solo para gerentes y administradores, con una base TinyDB inicialmente vacía.

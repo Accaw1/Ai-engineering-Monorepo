@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { createSupplierClient } from "./supplier-api.mjs";
+import { ApiResponseError, createSupplierClient } from "./supplier-api.mjs";
 
 function json(body, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -81,4 +81,27 @@ test("sign out aborts in-flight requests and non-local HTTP cannot receive crede
   const insecure = createSupplierClient("http://example.com", () => {}, async () => { calls += 1; });
   await assert.rejects(insecure.signIn("staff@example.com", "password"), /HTTPS/);
   assert.equal(calls, 3);
+});
+
+test("caller cancellation aborts only that request and validation details remain available", async () => {
+  let resolveRequest;
+  const client = createSupplierClient("http://localhost:8000", () => assert.fail("unexpected sign out"), async (url) => {
+    if (url.endsWith("/auth/login")) return json({ access_token: "test-token" });
+    if (url.endsWith("/auth/me")) return json({ role: "manager" });
+    if (url.endsWith("/invalid")) return json({ detail: [{ loc: ["body", "email"], msg: "Invalid email" }] }, 422);
+    return new Promise((resolve) => { resolveRequest = resolve; });
+  });
+  await client.signIn("staff@example.com", "password");
+  const controller = new AbortController();
+  const pending = client.request("/talent/records", { signal: controller.signal });
+  controller.abort();
+  resolveRequest(json([]));
+  await assert.rejects(pending, { name: "AbortError" });
+  assert.equal(client.isAuthenticated(), true);
+  await assert.rejects(client.request("/invalid"), (error) => {
+    assert.ok(error instanceof ApiResponseError);
+    assert.equal(error.status, 422);
+    assert.equal(error.detail[0].loc[1], "email");
+    return true;
+  });
 });
