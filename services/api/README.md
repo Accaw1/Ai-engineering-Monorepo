@@ -84,6 +84,21 @@ the server. Token validation rechecks the account and role on every request.
 Deleting or disabling an account blocks its existing tokens; changing a
 password does not revoke them before expiry.
 
+## Talent pipeline API
+
+The manager/admin-only `/talent/records` endpoints provide candidate listing,
+creation, retrieval, replacement and status/stage updates, plus candidate note
+listing, creation and deletion. The API enforces the existing tracker UI's
+candidate and note validation. Validation errors do not echo submitted data.
+
+The database starts empty; no external records are imported automatically.
+Records and notes are stored in `~/.brasaland/talent.json` by default, or at
+the path specified by `BRASALAND_TALENT_DB`. This file contains sensitive
+candidate information: restrict access and include it in protected backups.
+TinyDB requires a single API worker and is not production-ready persistence.
+The backoffice talent pipeline uses these endpoints. Existing external records
+remain in the former service and are not imported automatically.
+
 This is not yet a production deployment: use HTTPS and a trusted gateway with
 login/registration rate limiting, protect the local admin command and database,
 and establish backups and production persistence. The backoffice supplier

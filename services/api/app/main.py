@@ -11,6 +11,7 @@ from .domains.auth import router as auth_router
 from .domains.incidents.router import router as incidents_router
 from .domains.profiles import router as profiles_router
 from .domains.suppliers import router as suppliers_router
+from .domains.talent import router as talent_router
 from .domains.users import router as users_router
 from .supplier_database import initialize_database
 
@@ -41,10 +42,11 @@ def create_app() -> FastAPI:
     application.include_router(profiles_router)
     application.include_router(incidents_router)
     application.include_router(suppliers_router)
+    application.include_router(talent_router)
 
     @application.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
-        sanitized = ("/suppliers", "/users", "/profiles", "/auth")
+        sanitized = ("/suppliers", "/users", "/profiles", "/auth", "/talent")
         if not any(request.url.path == prefix or request.url.path.startswith(prefix + "/") for prefix in sanitized):
             return await request_validation_exception_handler(request, exc)
         details = [

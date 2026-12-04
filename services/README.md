@@ -19,3 +19,5 @@ Each subfolder inside `services/` must correspond to **one specific service** (f
   authentication, TinyDB accounts and profiles, and staff-only internal routes.
 - [`api/`](./api/README.md#supplier-directory) returns 404 when deleting a
   supplier that does not exist.
+- [`api/`](./api/README.md#talent-pipeline-api) provides manager/admin-only
+  candidate and note endpoints backed by an initially empty TinyDB database.

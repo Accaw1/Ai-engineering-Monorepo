@@ -5,11 +5,19 @@ function messageFrom(body, status) {
   return typeof body?.detail === "string" ? body.detail : `Request failed (${status}).`;
 }
 
+export class ApiResponseError extends Error {
+  constructor(status, body) {
+    super(messageFrom(body, status));
+    this.status = status;
+    this.detail = body?.detail;
+  }
+}
+
 async function readResponse(response) {
   if (response.status === 204) return null;
   const contentType = response.headers.get("content-type") || "";
   const body = contentType.includes("application/json") ? await response.json() : null;
-  if (!response.ok) throw new Error(messageFrom(body, response.status));
+  if (!response.ok) throw new ApiResponseError(response.status, body);
   if (body === null) throw new Error("The API returned an unexpected response.");
   return body;
 }
@@ -60,7 +68,9 @@ export function createSupplierClient(baseUrl, onSessionEnded, fetchImpl = fetch)
 
   async function request(path, options = {}) {
     if (!token) throw new Error("Sign in with a staff account first.");
-    const signal = controller.signal;
+    const signal = options.signal
+      ? AbortSignal.any([controller.signal, options.signal])
+      : controller.signal;
     const headers = new Headers(options.headers);
     headers.set("Authorization", `Bearer ${token}`);
     const response = await fetchImpl(`${base}${path}`, { ...options, headers, redirect: "error", signal });

@@ -15,6 +15,8 @@ El backoffice también incluye un directorio de proveedores con filtros por
 país y categoría, registro, actualización de tarifas y suspensión.
 La página de proveedores admite el inicio de sesión de gerentes y
 administradores; la página de incidentes aún no envía tokens de autenticación.
+El **Talent Pipeline Tracker** forma parte del [`backoffice`](./backoffice/README.md#talent-pipeline)
+y gestiona las candidaturas de People & Culture mediante la API protegida de Brasaland.
 
 Organiza `uis/` por **distintas áreas de la compañía** — cada subcarpeta agrupa un ámbito diferente (por ejemplo, web pública frente a operaciones internas) e incluye su propia documentación técnica y funcional.
 
