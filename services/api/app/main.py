@@ -6,8 +6,12 @@ from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 
+from .auth_security import auth_settings
+from .domains.auth import router as auth_router
 from .domains.incidents.router import router as incidents_router
+from .domains.profiles import router as profiles_router
 from .domains.suppliers import router as suppliers_router
+from .domains.users import router as users_router
 from .supplier_database import initialize_database
 
 
@@ -16,6 +20,7 @@ def create_app() -> FastAPI:
 
     @asynccontextmanager
     async def lifespan(_: FastAPI):
+        auth_settings()
         initialize_database()
         yield
 
@@ -28,15 +33,19 @@ def create_app() -> FastAPI:
     application.add_middleware(
         CORSMiddleware,
         allow_origins=("http://localhost:5173", "http://127.0.0.1:5173"),
-        allow_methods=("GET", "POST", "PATCH", "DELETE"),
-        allow_headers=("Content-Type",),
+        allow_methods=("GET", "POST", "PUT", "PATCH", "DELETE"),
+        allow_headers=("Content-Type", "Authorization"),
     )
+    application.include_router(auth_router)
+    application.include_router(users_router)
+    application.include_router(profiles_router)
     application.include_router(incidents_router)
     application.include_router(suppliers_router)
 
     @application.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
-        if not (request.url.path == "/suppliers" or request.url.path.startswith("/suppliers/")):
+        sanitized = ("/suppliers", "/users", "/profiles", "/auth")
+        if not any(request.url.path == prefix or request.url.path.startswith(prefix + "/") for prefix in sanitized):
             return await request_validation_exception_handler(request, exc)
         details = [
             {"type": error["type"], "loc": error["loc"], "msg": error["msg"]}

@@ -15,3 +15,5 @@ Each subfolder inside `services/` must correspond to **one specific service** (f
   provides incident CSV validation, summary metrics, and CSV export.
 - [`api/`](./api/README.md#supplier-directory) also provides the TinyDB-backed
   supplier directory and its seeder.
+- [`api/`](./api/README.md#authentication-and-accounts) provides JWT
+  authentication, TinyDB accounts and profiles, and staff-only internal routes.

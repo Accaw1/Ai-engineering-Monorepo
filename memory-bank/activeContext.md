@@ -1,19 +1,19 @@
 # Active Context — What We're Working On Now
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 > Short-lived context: current focus, recent decisions and open questions. Rewrite this file whenever the focus changes. Long-term history goes in [`progress.md`](./progress.md).
 
 ## Current focus
 
-**Supplier directory** (branch `feature/supplier-directory`):
+**API authentication** (branch `feature/auth-api`):
 
-- [`services/api`](../services/api) exposes the TinyDB supplier directory,
-  validates the supplier-specific currency contract, and seeds the 15 supplied records.
-- [`uis/backoffice`](../uis/backoffice) provides a supplier directory alongside
-  the incident analysis workflow.
-- TinyDB is a single-process development solution; authentication, production
-  persistence and backups remain necessary before deployment.
+- [`services/api`](../services/api) provides TinyDB users and profiles, JWT
+  login, owner/admin account access, and staff-only supplier and incident routes.
+- Incident exports are scoped to the uploader. The backoffice does not yet send
+  tokens, so its protected API calls require a later frontend update.
+- TinyDB is a single-process development solution; production persistence,
+  backups, HTTPS and external rate limiting remain necessary before deployment.
 
 ## What the proposal says (pending CTO review, not accepted decisions yet)
 
@@ -37,8 +37,8 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 4. When should the fixed 1 USD = 4000 COP rate be replaced by a real FX source?
 5. **API vs TypeScript domain rules:** `systemPatterns.md` says the API must reuse the validation rules in `packages/brasaland-operations`, but the API is Python. The proposal suggests a Python re-implementation checked against shared test vectors in `shared/`. Needs CTO confirmation.
 6. **Time zones:** the proposal moves daily aggregates from the runtime's local zone to per-location zones. That changes an existing rule.
-7. **Production database, backups and authentication** for `services/api` before real customer files are processed.
+7. **Production database, backups, HTTPS and rate limiting** for `services/api` before real customer files are processed.
 
 ## Next immediate step
 
-Review the supplier directory PR, then choose production persistence and authentication for the API.
+Update the backoffice to authenticate, then choose production persistence and deployment protections for the API.

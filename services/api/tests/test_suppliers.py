@@ -12,6 +12,9 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlencode
 
+from app import auth_store
+from app.auth_models import Role, UserCreate, UserUpdate
+from app.auth_security import create_access_token
 from app.main import create_app
 from app.supplier_database import initialize_database
 
@@ -19,9 +22,17 @@ from app.supplier_database import initialize_database
 class SupplierApiTests(unittest.TestCase):
     def setUp(self) -> None:
         self.temp = tempfile.TemporaryDirectory()
-        self.env = patch.dict(os.environ, {"BRASALAND_SUPPLIERS_DB": str(Path(self.temp.name) / "db.json")})
+        self.env = patch.dict(os.environ, {
+            "BRASALAND_SUPPLIERS_DB": str(Path(self.temp.name) / "db.json"),
+            "BRASALAND_AUTH_DB": str(Path(self.temp.name) / "auth.json"),
+            "JWT_SECRET_KEY": "test-key-not-for-production-123456789",
+            "ACCESS_TOKEN_EXPIRE_MINUTES": "30",
+        })
         self.env.start()
         initialize_database()
+        user = auth_store.create_user(UserCreate(email="staff@example.com", password="test-password"))
+        auth_store.update_user(user.id, UserUpdate(role=Role.MANAGER))
+        self.token = create_access_token(user.id)
         self.app = create_app()
 
     def tearDown(self) -> None:
@@ -52,7 +63,7 @@ class SupplierApiTests(unittest.TestCase):
             "path": path,
             "raw_path": path.encode(),
             "query_string": urlencode(query).encode(),
-            "headers": [(b"content-type", b"application/json")],
+            "headers": [(b"content-type", b"application/json"), (b"authorization", f"Bearer {self.token}".encode())],
             "client": ("127.0.0.1", 1234),
             "server": ("127.0.0.1", 8000),
         }

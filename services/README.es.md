@@ -13,3 +13,5 @@ Cada subcarpeta dentro de `services/` debe corresponder a **un servicio concreto
   ofrece validación de CSV de incidentes, métricas resumidas y exportación CSV.
 - [`api/`](./api/README.md#supplier-directory) también ofrece el directorio
   de proveedores con TinyDB y su carga inicial.
+- [`api/`](./api/README.md#authentication-and-accounts) ofrece autenticación
+  JWT, cuentas y perfiles en TinyDB y rutas internas solo para personal.

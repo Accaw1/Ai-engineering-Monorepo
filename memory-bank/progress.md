@@ -1,6 +1,6 @@
 # Progress — State of Development
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 > What exists, what works, what's next. Update this file in the same branch as any change to product folders (enforced by the [`update-memory-bank`](../.agents/skills/update-memory-bank/SKILL.md) skill).
 
@@ -15,12 +15,14 @@ Last updated: 2026-12-03
 | 2026-11-17 | M4 — Agent infrastructure | Memory bank, `AGENTS.md`, scoped rules and the `update-memory-bank` skill (PR #3) | `memory-bank/`, `AGENTS.md`, `CLAUDE.md`, `.agents/` |
 | 2026-11-25 | M5 — Backend architecture | Layered modular-monolith proposal for the central API, domain routers and frontend/backend boundaries | `docs/ARCHITECTURE_PROPOSAL.md` |
 | 2026-12-01 | M6 — Incident report analysis | Shared CSV validator and metrics, terminal export, FastAPI upload/export endpoints, and an internal upload/results UI | `scripts/analyze.py`, `services/api/`, `uis/backoffice/` |
+| 2026-12-03 | Supplier directory | TinyDB supplier API, initial import and procurement backoffice (PR #7) | `services/api/`, `uis/backoffice/` |
+| 2026-12-04 | API authentication | TinyDB users and profiles, JWT login, account permissions and staff-only internal routes | `services/api/` |
 
 ## In progress
 
 | Started | Milestone | Deliverable | Paths |
 | --- | --- | --- | --- |
-| 2026-12-03 | Supplier directory | TinyDB supplier API, initial import and procurement backoffice | `services/api/`, `uis/backoffice/` |
+| — | — | No active product milestone recorded after API authentication | — |
 
 ## What works today
 
@@ -32,16 +34,19 @@ Last updated: 2026-12-03
 - Backoffice uploads files through a picker or drag-and-drop and displays all required metrics.
 - The supplier API seeds 15 records, validates country currencies, and supports
   filters, rate updates and status changes; the backoffice provides the directory.
+- The API supports JWT login, user and profile management, staff-only suppliers
+  and incidents, and per-uploader incident exports.
 
 ## Not built yet
 
-- `services/api` lacks authentication, production persistence and the other central domains.
+- `services/api` lacks production persistence and the other central domains.
+- The backoffice does not yet authenticate to protected API routes.
 - Other internal Operations views beyond incidents and suppliers remain unbuilt.
 - No data pipelines, agents, MCP servers, workflows, infra or root `docker-compose.yml`.
 
 ## Planned next steps (in rough priority order)
 
-1. Add production authentication and a persistence decision for the incident API before real customer files are processed.
+1. Connect the backoffice to authentication and decide on production persistence and deployment protections before real customer files are processed.
 2. Extend `services/api/` with locations, menus and sales endpoints, keeping M2 domain rules synchronized through shared test vectors.
 3. Extend `uis/backoffice/` with operations sales dashboards per location in USD + COP, then the executive overview (Mariana).
 4. Data pipeline from POS/spreadsheet exports: `data/raw` → `data/pipelines` → `data/process`.
