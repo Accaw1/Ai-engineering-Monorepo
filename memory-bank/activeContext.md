@@ -6,12 +6,13 @@ Last updated: 2026-12-04
 
 ## Current focus
 
-**API authentication** (branch `feature/auth-api`):
+**Supplier directory authentication** (branch `fix/supplier-auth`):
 
 - [`services/api`](../services/api) provides TinyDB users and profiles, JWT
   login, owner/admin account access, and staff-only supplier and incident routes.
-- Incident exports are scoped to the uploader. The backoffice does not yet send
-  tokens, so its protected API calls require a later frontend update.
+- The supplier page supports manager/admin sign-in and sends bearer tokens.
+  Incident exports are scoped to the uploader, but the incident page does
+  not yet send authentication tokens.
 - TinyDB is a single-process development solution; production persistence,
   backups, HTTPS and external rate limiting remain necessary before deployment.
 
@@ -41,4 +42,4 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 
 ## Next immediate step
 
-Update the backoffice to authenticate, then choose production persistence and deployment protections for the API.
+Authenticate the incident page, then choose production persistence and deployment protections for the API.

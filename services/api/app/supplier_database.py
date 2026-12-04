@@ -93,4 +93,7 @@ def update_supplier(supplier_id: int, changes: dict) -> Supplier | None:
 
 def delete_supplier(supplier_id: int) -> bool:
     with _lock, open_database() as db:
-        return bool(db.table("suppliers").remove(doc_ids=[supplier_id]))
+        table = db.table("suppliers")
+        if table.get(doc_id=supplier_id) is None:
+            return False
+        return bool(table.remove(doc_ids=[supplier_id]))

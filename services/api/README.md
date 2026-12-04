@@ -26,7 +26,7 @@ can restore a deleted seed record; normal server restarts do not.
   UTC `updated_at`. `PATCH /suppliers/{id}/status` accepts
   `{"status": "active"}` or `{"status": "suspended"}`.
 - `DELETE /suppliers/{id}` corrects erroneous records; suspend suppliers for
-  normal operations.
+  normal operations. A missing supplier returns 404.
 
 Rates are positive and denominated in COP for Colombia or USD for the USA.
 The API stores the current rate and its last-update timestamp, not a full
@@ -86,8 +86,8 @@ password does not revoke them before expiry.
 
 This is not yet a production deployment: use HTTPS and a trusted gateway with
 login/registration rate limiting, protect the local admin command and database,
-and establish backups and production persistence. The existing backoffice
-does not yet send tokens and its API calls will fail until updated.
+and establish backups and production persistence. The backoffice supplier
+page supports staff login; the incident page does not yet send tokens.
 
 ## Run
 

@@ -12,6 +12,8 @@ from pathlib import Path
 from unittest.mock import patch
 from urllib.parse import urlencode
 
+from tinydb.table import Table
+
 from app import auth_store
 from app.auth_models import Role, UserCreate, UserUpdate
 from app.auth_security import create_access_token
@@ -133,6 +135,13 @@ class SupplierApiTests(unittest.TestCase):
 
             asyncio.run(start_application())
             self.assertEqual(len(self.request("GET", "/suppliers")[1]), 15)
+
+    def test_delete_not_found_does_not_remove_a_missing_document(self) -> None:
+        with patch.object(Table, "remove", side_effect=AssertionError("missing document passed to TinyDB")):
+            status, body = self.request("DELETE", "/suppliers/9999")
+        self.assertEqual(status, 404)
+        self.assertEqual(body["detail"], "Supplier not found")
+        self.assertEqual(len(self.request("GET", "/suppliers")[1]), 15)
 
     def test_updates_deletion_and_restart(self) -> None:
         original = self.request("GET", "/suppliers/1")[1]

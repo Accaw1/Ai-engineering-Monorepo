@@ -15,3 +15,5 @@ Cada subcarpeta dentro de `services/` debe corresponder a **un servicio concreto
   de proveedores con TinyDB y su carga inicial.
 - [`api/`](./api/README.md#authentication-and-accounts) ofrece autenticación
   JWT, cuentas y perfiles en TinyDB y rutas internas solo para personal.
+- [`api/`](./api/README.md#supplier-directory) responde con 404 al eliminar
+  un proveedor que no existe.

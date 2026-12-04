@@ -13,6 +13,8 @@ validación y las métricas resumidas, y descargar los resultados analizados.
 
 El backoffice también incluye un directorio de proveedores con filtros por
 país y categoría, registro, actualización de tarifas y suspensión.
+La página de proveedores admite el inicio de sesión de gerentes y
+administradores; la página de incidentes aún no envía tokens de autenticación.
 
 Organiza `uis/` por **distintas áreas de la compañía** — cada subcarpeta agrupa un ámbito diferente (por ejemplo, web pública frente a operaciones internas) e incluye su propia documentación técnica y funcional.
 
