@@ -35,7 +35,25 @@
           <span class="environment-badge">Internal use</span>
         </header>
 
-        <section class="upload-card" aria-labelledby="directory-title">
+        <section id="sign-in-section" class="upload-card" aria-labelledby="sign-in-title">
+          <h2 id="sign-in-title">Staff sign in</h2>
+          <p class="lede">Sign in with a manager or administrator account to manage suppliers.</p>
+          <form id="sign-in-form" class="supplier-form">
+            <label>Email <input name="email" type="email" autocomplete="username" required /></label>
+            <label>Password <input name="password" type="password" autocomplete="current-password" required /></label>
+            <div class="supplier-notes">
+              <p id="sign-in-feedback" class="feedback" role="status" aria-live="polite"></p>
+              <button class="primary-button" type="submit">Sign in</button>
+            </div>
+          </form>
+        </section>
+
+        <section id="session-section" class="upload-card" hidden>
+          <p id="session-user"></p>
+          <button id="sign-out" class="secondary-button" type="button">Sign out</button>
+        </section>
+
+        <section id="directory-section" class="upload-card" aria-labelledby="directory-title" hidden>
           <h2 id="directory-title">All suppliers</h2>
           <div class="supplier-filters">
             <label>Country
@@ -60,7 +78,7 @@
           </div>
         </section>
 
-        <section class="upload-card" aria-labelledby="register-title">
+        <section id="register-section" class="upload-card" aria-labelledby="register-title" hidden>
           <h2 id="register-title">Register a supplier</h2>
           <p class="lede">Rates use COP in Colombia and USD in the USA.</p>
           <form id="supplier-form" class="supplier-form">

@@ -22,7 +22,7 @@ Last updated: 2026-12-04
 
 | Started | Milestone | Deliverable | Paths |
 | --- | --- | --- | --- |
-| — | — | No active product milestone recorded after API authentication | — |
+| 2026-12-04 | Supplier directory fixes | Missing supplier deletion returns 404; supplier page uses staff sign-in and bearer tokens | `services/api`, `uis/backoffice` |
 
 ## What works today
 
@@ -36,11 +36,13 @@ Last updated: 2026-12-04
   filters, rate updates and status changes; the backoffice provides the directory.
 - The API supports JWT login, user and profile management, staff-only suppliers
   and incidents, and per-uploader incident exports.
+- The supplier page supports manager/admin sign-in, in-memory sessions and
+  authenticated list, registration, rate and status requests.
 
 ## Not built yet
 
 - `services/api` lacks production persistence and the other central domains.
-- The backoffice does not yet authenticate to protected API routes.
+- The incident page does not yet authenticate to protected API routes.
 - Other internal Operations views beyond incidents and suppliers remain unbuilt.
 - No data pipelines, agents, MCP servers, workflows, infra or root `docker-compose.yml`.
 

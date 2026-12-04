@@ -17,6 +17,8 @@ metrics, and downloads the analyzed results.
 
 The backoffice also includes a supplier directory with country and category
 filters, registration, rate updates, and supplier suspension.
+Its supplier page supports manager/admin sign-in; the incident page does not yet
+send authentication tokens.
 
 Organize `uis/` by **different concerns** — each subfolder covers a distinct area of the company (for example, public web vs internal operations) and includes its own technical and functional documentation.
 

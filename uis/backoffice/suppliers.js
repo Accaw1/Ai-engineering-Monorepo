@@ -1,7 +1,6 @@
-const API_BASE_URL =
-  new URLSearchParams(window.location.search).get("api") ||
-  window.BRASALAND_API_URL ||
-  "http://localhost:8000";
+import { createSupplierClient } from "./supplier-api.mjs";
+
+const API_BASE_URL = window.BRASALAND_API_URL || "http://localhost:8000";
 
 const categories = {
   carne: "Meat",
@@ -20,7 +19,15 @@ const rows = document.querySelector("#supplier-rows");
 const directoryFeedback = document.querySelector("#directory-feedback");
 const form = document.querySelector("#supplier-form");
 const formFeedback = document.querySelector("#form-feedback");
+const signInSection = document.querySelector("#sign-in-section");
+const signInForm = document.querySelector("#sign-in-form");
+const signInFeedback = document.querySelector("#sign-in-feedback");
+const sessionSection = document.querySelector("#session-section");
+const sessionUser = document.querySelector("#session-user");
+const directorySection = document.querySelector("#directory-section");
+const registerSection = document.querySelector("#register-section");
 let latestRequest = 0;
+const client = createSupplierClient(API_BASE_URL, endSession);
 
 for (const [value, label] of Object.entries(categories)) {
   filterCategory.add(new Option(label, value));
@@ -32,16 +39,47 @@ function feedback(element, message, type = "") {
   element.className = `feedback ${type}`.trim();
 }
 
-async function request(path, options) {
-  const response = await fetch(`${API_BASE_URL}${path}`, options);
-  if (!response.ok) {
-    const body = await response.json();
-    const detail = Array.isArray(body.detail)
-      ? body.detail.map((item) => `${item.loc.slice(1).join(".")}: ${item.msg}`).join("; ")
-      : body.detail;
-    throw new Error(detail || `Request failed (${response.status}).`);
+function endSession(message = "Signed out.") {
+  client.signOut();
+  latestRequest += 1;
+  rows.replaceChildren();
+  form.reset();
+  feedback(formFeedback, "");
+  feedback(directoryFeedback, "");
+  sessionUser.textContent = "";
+  sessionSection.hidden = true;
+  directorySection.hidden = true;
+  registerSection.hidden = true;
+  signInSection.hidden = false;
+  feedback(signInFeedback, message);
+}
+
+signInForm.addEventListener("submit", async (event) => {
+  event.preventDefault();
+  if (!signInForm.reportValidity()) return;
+  const button = signInForm.querySelector("button[type=submit]");
+  button.disabled = true;
+  feedback(signInFeedback, "Signing in…");
+  try {
+    const user = await client.signIn(signInForm.elements.email.value, signInForm.elements.password.value);
+    signInForm.reset();
+    sessionUser.textContent = `Signed in as ${user.email} (${user.role}).`;
+    signInSection.hidden = true;
+    sessionSection.hidden = false;
+    directorySection.hidden = false;
+    registerSection.hidden = false;
+    await loadSuppliers();
+  } catch (error) {
+    signInForm.elements.password.value = "";
+    if (error.name !== "AbortError") feedback(signInFeedback, error.message, "error");
+  } finally {
+    button.disabled = false;
   }
-  return response.status === 204 ? null : response.json();
+});
+document.querySelector("#sign-out").addEventListener("click", () => endSession());
+
+function isActiveError(error) {
+  return error.name !== "AbortError" && client.isAuthenticated();
 }
 
 function cell(row, value) {
@@ -88,14 +126,14 @@ function renderSupplier(supplier) {
     toggle.disabled = true;
     feedback(directoryFeedback, "Saving supplier changes…");
     try {
-      await request(`/suppliers/${supplier.id}/${path}`, {
+      await client.request(`/suppliers/${supplier.id}/${path}`, {
         method: "PATCH",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(data),
       });
       if (await loadSuppliers()) feedback(directoryFeedback, "Supplier updated.", "success");
     } catch (error) {
-      feedback(directoryFeedback, error.message, "error");
+      if (isActiveError(error)) feedback(directoryFeedback, error.message, "error");
     } finally {
       save.disabled = false;
       toggle.disabled = false;
@@ -121,14 +159,14 @@ async function loadSuppliers() {
   if (filterCategory.value) params.set("category", filterCategory.value);
   feedback(directoryFeedback, "Loading suppliers…");
   try {
-    const suppliers = await request(`/suppliers${params.size ? `?${params}` : ""}`);
+    const suppliers = await client.request(`/suppliers${params.size ? `?${params}` : ""}`);
     if (requestId !== latestRequest) return false;
     rows.replaceChildren();
     suppliers.forEach(renderSupplier);
     feedback(directoryFeedback, suppliers.length ? `${suppliers.length} supplier(s).` : "No suppliers match these filters.");
     return true;
   } catch (error) {
-    if (requestId !== latestRequest) return false;
+    if (requestId !== latestRequest || !isActiveError(error)) return false;
     rows.replaceChildren();
     feedback(directoryFeedback, error.message, "error");
     return false;
@@ -166,7 +204,7 @@ form.addEventListener("submit", async (event) => {
   button.disabled = true;
   feedback(formFeedback, "Registering supplier…");
   try {
-    await request("/suppliers", {
+    await client.request("/suppliers", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -175,10 +213,8 @@ form.addEventListener("submit", async (event) => {
     feedback(formFeedback, "Supplier registered.", "success");
     await loadSuppliers();
   } catch (error) {
-    feedback(formFeedback, error.message, "error");
+    if (isActiveError(error)) feedback(formFeedback, error.message, "error");
   } finally {
     button.disabled = false;
   }
 });
-
-loadSuppliers();

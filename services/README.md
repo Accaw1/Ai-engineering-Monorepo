@@ -17,3 +17,5 @@ Each subfolder inside `services/` must correspond to **one specific service** (f
   supplier directory and its seeder.
 - [`api/`](./api/README.md#authentication-and-accounts) provides JWT
   authentication, TinyDB accounts and profiles, and staff-only internal routes.
+- [`api/`](./api/README.md#supplier-directory) returns 404 when deleting a
+  supplier that does not exist.
