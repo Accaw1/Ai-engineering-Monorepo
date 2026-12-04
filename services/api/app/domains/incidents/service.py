@@ -15,13 +15,13 @@ class MissingAnalysisError(RuntimeError):
 
 
 class IncidentAnalysisStore:
-    """Retain only the latest aggregate result and its CSV export."""
+    """Retain each user's latest aggregate result and its CSV export."""
 
     def __init__(self) -> None:
-        self._summary: dict | None = None
+        self._summaries: dict[str, dict] = {}
         self._lock = Lock()
 
-    def analyze(self, file: BinaryIO, source_file: str) -> dict:
+    def analyze(self, user_id: str, file: BinaryIO, source_file: str) -> dict:
         text = io.TextIOWrapper(file, encoding="utf-8-sig", newline="")
         try:
             summary = analyze_incidents(text, source_file=Path(source_file).name)
@@ -29,19 +29,23 @@ class IncidentAnalysisStore:
             text.detach()
 
         with self._lock:
-            self._summary = summary
+            self._summaries[user_id] = summary
         return summary
 
-    def summary(self) -> dict:
+    def summary(self, user_id: str) -> dict:
         with self._lock:
-            if self._summary is None:
+            if user_id not in self._summaries:
                 raise MissingAnalysisError(
                     "No incident analysis is available. Upload a CSV first."
                 )
-            return dict(self._summary)
+            return dict(self._summaries[user_id])
 
-    def export_csv(self) -> str:
-        return export_results_csv(self.summary())
+    def export_csv(self, user_id: str) -> str:
+        return export_results_csv(self.summary(user_id))
+
+    def remove(self, user_id: str) -> None:
+        with self._lock:
+            self._summaries.pop(user_id, None)
 
 
 analysis_store = IncidentAnalysisStore()

@@ -1,11 +1,12 @@
 """Supplier directory endpoints."""
 
-from fastapi import APIRouter, HTTPException, Response, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 
 from .. import supplier_database as store
+from ..auth_security import require_staff
 from ..supplier_models import Category, Country, RateUpdate, StatusUpdate, Supplier, SupplierCreate
 
-router = APIRouter(prefix="/suppliers", tags=["suppliers"])
+router = APIRouter(prefix="/suppliers", tags=["suppliers"], dependencies=[Depends(require_staff)])
 
 
 def require_supplier(item: Supplier | None) -> Supplier:

@@ -1,6 +1,6 @@
 # System Patterns — Where Code Goes and How It Fits
 
-Last updated: 2026-12-03
+Last updated: 2026-12-04
 
 > Technical context: the monorepo map and placement rules. This file is enforced by [`.agents/rules/monorepo-structure.md`](../.agents/rules/monorepo-structure.md). Read the `README.md` of a folder before adding anything to it.
 
@@ -62,3 +62,7 @@ Defined in `packages/brasaland-operations/src/types/models.ts`, following `BRIEF
   positive amount in COP for Colombia or USD for USA, with a UTC last-rate
   update timestamp. This approved supplier-specific exception does not alter
   the operations `Price` model (D11 in `techContext.md`).
+- API users and their one-to-one profiles live in TinyDB, not PostgreSQL.
+  The user's stored UUID is the JWT subject and the `user_uuid` reference for
+  future inventory records. Supplier and incident routes require staff roles;
+  each uploader's latest incident analysis is isolated in process memory.
