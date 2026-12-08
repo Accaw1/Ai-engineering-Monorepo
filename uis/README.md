@@ -20,7 +20,11 @@ metrics, and downloads the analyzed results.
 The backoffice also includes a supplier directory with country and category
 filters, registration, rate updates, and supplier suspension.
 Incidents, suppliers, and talent are React views with a shared navbar and
-one in-memory manager/admin session, including authenticated incident exports.
+one persistent JWT session, including authenticated incident exports.
+The existing Vite/React backoffice includes `/login`, `/register`, and an
+editable `/account/profile`. New accounts have profile access only; staff tools
+remain manager/admin-only. Protected requests send bearer tokens; logout and
+401 responses clear the session and return to login. The website stays public.
 
 Organize `uis/` by **different concerns** — each subfolder covers a distinct area of the company (for example, public web vs internal operations) and includes its own technical and functional documentation.
 

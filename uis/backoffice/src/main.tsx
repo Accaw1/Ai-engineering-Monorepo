@@ -1,6 +1,9 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, Link, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { LoginPage, ProfilePage, RegisterPage } from "@/components/AccountViews";
+import { ErrorState, LoadingState } from "@/components/StateViews";
+import { AuthProvider, useAuth } from "@/hooks/AuthContext";
 import { IncidentPage } from "@/components/IncidentPage";
 import { SupplierPage } from "@/components/SupplierPage";
 import { AppHeader } from "@/components/AppHeader";
@@ -11,14 +14,9 @@ import { CandidateListView } from "@/components/candidates/CandidateListView";
 import { ToastProvider } from "@/components/ToastProvider";
 import { CandidateProvider } from "@/hooks/CandidateContext";
 import { ACTIVE_SEARCH } from "@/lib/company";
-import { setSessionEndedHandler, staffClient } from "@/services/staff-session";
+import { isStaff } from "@/services/staff-session";
 import "./globals.css";
 import "../styles.css";
-
-interface StaffUser {
-  email: string;
-  role: string;
-}
 
 function CandidateRoute({ edit }: { edit: boolean }) {
   const { id } = useParams();
@@ -30,100 +28,59 @@ function CandidateRoute({ edit }: { edit: boolean }) {
   );
 }
 
+function RequireSession({ staffOnly = false }: { staffOnly?: boolean }) {
+  const { state } = useAuth();
+  if (!state.user) return <Navigate to="/login" replace />;
+  if (staffOnly && !isStaff(state.user)) return <Navigate to="/account/profile" replace />;
+  return <Outlet />;
+}
+
 function BackofficeApp() {
   const { pathname } = useLocation();
-  const [user, setUser] = useState<StaffUser | null>(null);
-  const [message, setMessage] = useState("");
-  const [busy, setBusy] = useState(false);
-
+  const { state, restore, signOut } = useAuth();
   useEffect(() => {
-    const page = pathname === "/" ? "Incident Analysis" : pathname === "/suppliers" ? "Suppliers" : "Talent Pipeline";
-    document.title = `${page} | Brasaland Backoffice`;
-  }, [pathname]);
-
-  useEffect(() => {
-    setSessionEndedHandler((reason) => {
-      setUser(null);
-      setMessage(reason);
-    });
-    return () => {
-      setSessionEndedHandler(() => {});
-      staffClient.signOut();
+    const titles: Record<string, string> = {
+      "/": "Incident Analysis", "/suppliers": "Suppliers", "/talent": "Talent Pipeline",
+      "/login": "Sign in", "/register": "Create an account", "/account/profile": "Your profile",
     };
-  }, []);
-
-  async function signIn(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const form = event.currentTarget;
-    const data = new FormData(form);
-    setMessage("");
-    setBusy(true);
-    try {
-      const result: StaffUser = await staffClient.signIn(String(data.get("email")), String(data.get("password")));
-      form.reset();
-      setUser(result);
-    } catch (error) {
-      const password = form.elements.namedItem("password");
-      if (password instanceof HTMLInputElement) password.value = "";
-      setMessage(error instanceof Error ? error.message : "Sign-in failed.");
-    } finally {
-      setBusy(false);
-    }
-  }
-
+    document.title = `${titles[pathname] || "Backoffice"} | Brasaland Backoffice`;
+  }, [pathname]);
   return (
     <div className="flex min-h-screen flex-col bg-paper font-sans text-ink">
       <AppHeader />
-      {user ? (
-        <ToastProvider>
-          <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-4 text-sm sm:px-6">
-            <span>Signed in as {user.email} ({user.role})</span>
-            <button type="button" className="rounded-md border border-line bg-white px-3 py-2" onClick={() => {
-              staffClient.signOut();
-              setUser(null);
-              setMessage("Signed out.");
-            }}>Sign out</button>
-          </div>
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
-            <Routes>
-              <Route path="/" element={<IncidentPage />} />
-              <Route path="/suppliers" element={<SupplierPage />} />
-              <Route path="/talent" element={<div className="space-y-6"><section>
-                <p className="text-xs font-semibold uppercase tracking-widest text-flame">Active search</p>
-                <h1 className="mt-1 font-display text-3xl sm:text-4xl">{ACTIVE_SEARCH.position} candidates</h1>
-                <p className="mt-2 max-w-3xl text-sm text-muted">
-                  {ACTIVE_SEARCH.location}. Profile: {ACTIVE_SEARCH.profile.toLowerCase()}. Select a candidate to update their status or stage and log interview notes.
-                </p>
-              </section><CandidateListView /></div>} />
-              <Route path="/candidates/new" element={<div className="mx-auto max-w-3xl space-y-6">
-                <Link to="/talent" className="text-sm font-medium text-muted hover:text-flame">← Back to candidates</Link>
-                <h1 className="font-display text-3xl">Register a candidate</h1>
-                <CandidateForm mode="create" />
-              </div>} />
-              <Route path="/candidates/:id" element={<CandidateRoute edit={false} />} />
-              <Route path="/candidates/:id/edit" element={<CandidateRoute edit />} />
-              <Route path="*" element={<p>Page not found. <Link to="/">Back to incidents</Link></p>} />
-            </Routes>
-          </main>
-        </ToastProvider>
-      ) : (
-        <main className="mx-auto w-full max-w-xl flex-1 px-4 py-12">
-          <h1 className="font-display text-3xl">Staff sign in</h1>
-          <p className="mt-2 text-muted">Sign in with a manager or administrator account.</p>
-          <form onSubmit={signIn} className="mt-6 space-y-4 rounded-lg border border-line bg-white p-6">
-            <label className="block text-sm font-semibold">Email
-              <input name="email" type="email" autoComplete="username" required className="mt-1 block w-full rounded-md border border-line p-2" />
-            </label>
-            <label className="block text-sm font-semibold">Password
-              <input name="password" type="password" autoComplete="current-password" required className="mt-1 block w-full rounded-md border border-line p-2" />
-            </label>
-            <p role="status" aria-live="polite" className="text-sm text-flame-dark">{message}</p>
-            <button disabled={busy} className="rounded-md bg-flame px-4 py-2 font-semibold text-white disabled:opacity-60">
-              {busy ? "Signing in…" : "Sign in"}
-            </button>
-          </form>
+      <ToastProvider>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+          {state.status === "loading" ? <LoadingState label="Checking your session…" />
+            : state.status === "error" ? <ErrorState title="We couldn't verify your session" message={state.error}
+              onRetry={() => void restore()}><button className="secondary-button" onClick={signOut}>Clear session</button></ErrorState>
+            : <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route element={<RequireSession />}>
+                <Route path="/account/profile" element={<ProfilePage />} />
+                <Route element={<RequireSession staffOnly />}>
+                  <Route path="/" element={<IncidentPage />} />
+                  <Route path="/suppliers" element={<SupplierPage />} />
+                  <Route path="/talent" element={<div className="space-y-6"><section>
+                    <p className="text-xs font-semibold uppercase tracking-widest text-flame">Active search</p>
+                    <h1 className="mt-1 font-display text-3xl sm:text-4xl">{ACTIVE_SEARCH.position} candidates</h1>
+                    <p className="mt-2 max-w-3xl text-sm text-muted">
+                      {ACTIVE_SEARCH.location}. Profile: {ACTIVE_SEARCH.profile.toLowerCase()}. Select a candidate to update their status or stage and log interview notes.
+                    </p>
+                  </section><CandidateListView /></div>} />
+                  <Route path="/candidates/new" element={<div className="mx-auto max-w-3xl space-y-6">
+                    <Link to="/talent" className="text-sm font-medium text-muted hover:text-flame">← Back to candidates</Link>
+                    <h1 className="font-display text-3xl">Register a candidate</h1>
+                    <CandidateForm mode="create" />
+                  </div>} />
+                  <Route path="/candidates/:id" element={<CandidateRoute edit={false} />} />
+                  <Route path="/candidates/:id/edit" element={<CandidateRoute edit />} />
+                </Route>
+                <Route path="*" element={<p>Page not found. <Link to="/">Back to home</Link></p>} />
+              </Route>
+            </Routes>}
         </main>
-      )}
+      </ToastProvider>
       <footer className="border-t border-line py-4 text-center text-xs text-muted">
         Brasaland Digital · Internal use — staff and customer data is confidential.
       </footer>
@@ -134,7 +91,11 @@ function BackofficeApp() {
 const root = document.getElementById("root");
 if (!root) throw new Error("Backoffice app root is missing.");
 const reactRoot = createRoot(root);
-if (!window.location.hash && window.location.pathname.endsWith("/suppliers.html")) window.location.hash = "/suppliers";
-if (!window.location.hash && window.location.pathname.endsWith("/talent.html")) window.location.hash = "/talent";
-reactRoot.render(<HashRouter><BackofficeApp /></HashRouter>);
+const legacyEntries: Record<string, string> = { "/index.html": "/", "/suppliers.html": "/suppliers", "/talent.html": "/talent" };
+const hashPath = window.location.hash.slice(1);
+if (window.location.pathname in legacyEntries || (window.location.pathname === "/" && hashPath.startsWith("/"))) {
+  const path = /^\/(?!\/)/.test(hashPath) ? hashPath : legacyEntries[window.location.pathname] || "/";
+  window.history.replaceState(null, "", window.location.origin + path + window.location.search);
+}
+reactRoot.render(<BrowserRouter><AuthProvider><BackofficeApp /></AuthProvider></BrowserRouter>);
 if (import.meta.hot) import.meta.hot.dispose(() => reactRoot.unmount());

@@ -1,5 +1,25 @@
 import { createSupplierClient } from "../../supplier-api.mjs";
 
+export { TOKEN_STORAGE_KEY } from "../../supplier-api.mjs";
+
+export interface ProfileFields {
+  name: string | null;
+  phone: string | null;
+  address: string | null;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  role: "admin" | "manager" | "user";
+  is_active: boolean;
+  profile: ProfileFields & { id: string; user_id: string };
+}
+
+export function isStaff(user: AuthUser) {
+  return user.role === "manager" || user.role === "admin";
+}
+
 declare global {
   interface Window {
     BRASALAND_API_URL?: string;
