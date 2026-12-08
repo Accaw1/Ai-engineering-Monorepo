@@ -1,6 +1,6 @@
 # Progress — State of Development
 
-Last updated: 2026-12-04
+Last updated: 2026-12-08
 
 > What exists, what works, what's next. Update this file in the same branch as any change to product folders (enforced by the [`update-memory-bank`](../.agents/skills/update-memory-bank/SKILL.md) skill).
 
@@ -23,13 +23,16 @@ Last updated: 2026-12-04
 
 | Started | Milestone | Deliverable | Paths |
 | --- | --- | --- | --- |
-| 2026-12-04 | React migration and talent integration | Talent pipeline moved to Vite/React backoffice and protected API; remaining frontend migration and memory-bank reorganization remain | `services/api`, `uis/backoffice`, `uis/website`, `memory-bank` |
+| 2026-12-04 | React migration and talent integration | Talent integration is delivered; remaining React pages, shared navigation/session, and public React forms are implemented on `feature/react-navigation`, pending review. Memory-bank reorganization remains separate | `uis/backoffice`, `uis/website`, `memory-bank` |
 
 ## What works today
 
 - Website builds and its validation tests pass (`uis/website`: `npm test`, `npm run build`).
 - Operations package typechecks and its test suite passes (`packages/brasaland-operations`: `npm run check`).
-- The backoffice talent pipeline builds with Vite/React and uses the protected Brasaland API.
+- All backoffice views build with Vite/React/TypeScript and use the protected
+  Brasaland API through one in-memory staff session and shared navbar.
+- The website has React home, signup and contact views, shared navigation and
+  footer, preserved HTML entry URLs, and local-only validated forms.
 - Incident analyzer tests match 100 total, 96 valid, 4 invalid, all category/status counts and a 3.46 satisfaction average.
 - FastAPI accepts incident CSV uploads and exports the latest aggregate as `results.csv`.
 - Backoffice uploads files through a picker or drag-and-drop and displays all required metrics.
@@ -39,19 +42,24 @@ Last updated: 2026-12-04
   and incidents, and per-uploader incident exports.
 - The API exposes manager/admin-only candidate and note operations against a
   separate, initially empty TinyDB database. No existing records were imported.
-- The supplier page supports manager/admin sign-in, in-memory sessions and
-  authenticated list, registration, rate and status requests.
+- Supplier, talent and incident views share manager/admin sign-in. Supplier
+  list, registration, rate and status requests and incident upload/download
+  carry bearer tokens. Sign-out, reload or expired access clears the session.
+- React migration checks: 12 website validation tests and 7 backoffice client
+  tests pass; both production builds pass, including the backoffice typecheck.
+  Browser checks used synthetic API responses for shared-session navigation,
+  supplier rate/status/filter operations, incident analysis/export, and public
+  form validation/reset and dependent selects. Public mobile navigation passed.
 
 ## Not built yet
 
 - `services/api` lacks production persistence and the other central domains.
-- The incident page does not yet authenticate to protected API routes.
 - Other internal Operations views beyond incidents and suppliers remain unbuilt.
 - No data pipelines, agents, MCP servers, workflows, infra or root `docker-compose.yml`.
 
 ## Planned next steps (in rough priority order)
 
-1. Connect the backoffice to authentication and decide on production persistence and deployment protections before real customer files are processed.
+1. Review the React migration, then decide on production persistence and deployment protections before real customer files are processed.
 2. Extend `services/api/` with locations, menus and sales endpoints, keeping M2 domain rules synchronized through shared test vectors.
 3. Extend `uis/backoffice/` with operations sales dashboards per location in USD + COP, then the executive overview (Mariana).
 4. Data pipeline from POS/spreadsheet exports: `data/raw` → `data/pipelines` → `data/process`.

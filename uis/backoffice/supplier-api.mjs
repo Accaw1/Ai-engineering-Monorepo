@@ -68,12 +68,13 @@ export function createSupplierClient(baseUrl, onSessionEnded, fetchImpl = fetch)
 
   async function request(path, options = {}) {
     if (!token) throw new Error("Sign in with a staff account first.");
-    const signal = options.signal
-      ? AbortSignal.any([controller.signal, options.signal])
+    const { responseType, ...init } = options;
+    const signal = init.signal
+      ? AbortSignal.any([controller.signal, init.signal])
       : controller.signal;
-    const headers = new Headers(options.headers);
+    const headers = new Headers(init.headers);
     headers.set("Authorization", `Bearer ${token}`);
-    const response = await fetchImpl(`${base}${path}`, { ...options, headers, redirect: "error", signal });
+    const response = await fetchImpl(`${base}${path}`, { ...init, headers, redirect: "error", signal });
     signal.throwIfAborted();
     if (response.status === 401 || response.status === 403) {
       const message = response.status === 401
@@ -82,6 +83,12 @@ export function createSupplierClient(baseUrl, onSessionEnded, fetchImpl = fetch)
       signOut();
       onSessionEnded(message);
       throw new Error(message);
+    }
+    if (responseType === "blob") {
+      if (!response.ok) await readResponse(response);
+      const result = await response.blob();
+      signal.throwIfAborted();
+      return result;
     }
     const result = await readResponse(response);
     signal.throwIfAborted();

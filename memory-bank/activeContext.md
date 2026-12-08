@@ -1,12 +1,12 @@
 # Active Context — What We're Working On Now
 
-Last updated: 2026-12-04
+Last updated: 2026-12-08
 
 > Short-lived context: current focus, recent decisions and open questions. Rewrite this file whenever the focus changes. Long-term history goes in [`progress.md`](./progress.md).
 
 ## Current focus
 
-**React migration and protected talent pipeline** (branch `feature/talent-backoffice`):
+**React migration and navigation** (branch `feature/react-navigation`):
 
 - The developer chose Vite/React for both frontends, with the tracker integrated
   into the backoffice, and approved the necessary frontend dependencies.
@@ -16,9 +16,16 @@ Last updated: 2026-12-04
 - The React talent pipeline is integrated into the backoffice and the
   standalone tracker was removed. Existing external records remain outside
   Brasaland login; do not import data until an approved export is available.
-- The website React migration and requested memory-bank reorganization remain.
-  Supplier and talent pages use separate staff sessions; incident analysis
-  still has no authenticated frontend. TinyDB is not production-ready.
+- Incidents and suppliers now join talent in one React backoffice with shared
+  navigation and an in-memory staff session. Incident upload and export send
+  bearer tokens; expired/revoked access clears all protected views.
+- The public website now uses React and React Router, retaining its HTML entry
+  URLs, home-section links, styling, and local-only forms. Existing validators
+  are reused; no backend or financial rules changed.
+- The developer explicitly approved both migrations, required dependencies,
+  and removal of superseded vanilla files on 2026-12-08.
+- Memory-bank reorganization remains outside this migration. TinyDB is not
+  production-ready; external candidate data is unchanged.
 
 ## What the proposal says (pending CTO review, not accepted decisions yet)
 
@@ -31,7 +38,7 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 ## Recent decisions
 
 - The terminal script and API share one Python analyzer; validation and metric code is not duplicated.
-- The static backoffice uses the same paper/ink/flame/olive palette and DM Sans / DM Serif Display typography as existing UIs.
+- The React backoffice retains the paper/ink/flame/olive palette and DM Sans / DM Serif Display typography.
 - The canonical fixture is `scripts/incidents-brasaland.csv`; tests prove the required 100-row parity.
 
 ## Open questions (ask the developer; don't decide alone)
@@ -46,5 +53,6 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 
 ## Next immediate step
 
-Authenticate the incident page, migrate the remaining interfaces to React,
-and reorganize the memory bank as requested.
+Review the React migration and address production persistence/deployment
+protections before processing real customer data. Handle the requested
+memory-bank reorganization and development dependency advisories separately.

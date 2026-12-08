@@ -13,7 +13,7 @@ export function CandidateDetailView() {
 
   return (
     <div className="space-y-6">
-      <Link to="/" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-flame">
+      <Link to="/talent" className="inline-flex items-center gap-1 text-sm font-medium text-muted hover:text-flame">
         ← Back to candidates
       </Link>
 
@@ -21,7 +21,7 @@ export function CandidateDetailView() {
 
       {state.status === "error" && (
         <ErrorState title="We couldn't load this candidate" message={state.error} onRetry={reload}>
-          <Link to="/" className="rounded-md border border-line bg-white px-4 py-2 text-sm font-medium">
+          <Link to="/talent" className="rounded-md border border-line bg-white px-4 py-2 text-sm font-medium">
             Back to list
           </Link>
         </ErrorState>
