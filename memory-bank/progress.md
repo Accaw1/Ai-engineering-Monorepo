@@ -19,12 +19,13 @@ Last updated: 2026-12-08
 | 2026-12-04 | API authentication | TinyDB users and profiles, JWT login, account permissions and staff-only internal routes | `services/api/` |
 | 2026-12-04 | Supplier directory fixes | Missing supplier deletion returns 404 across supported TinyDB versions; supplier page uses staff sign-in and bearer tokens (PR #9) | `services/api`, `uis/backoffice` |
 | 2026-12-08 | React migration and navigation | Incident/supplier React views, integrated talent, shared backoffice navbar and authenticated incident requests; public React site with preserved entry URLs and local forms (PR #11) | `uis/backoffice`, `uis/website`, `memory-bank` |
+| 2026-12-08 | AUTH-02 frontend authentication | Login, registration, editable profile, localStorage JWT lifecycle and clean guarded routes; public website unchanged (PR #12) | `uis/backoffice`, `memory-bank` |
 
 ## In progress
 
 | Started | Milestone | Deliverable | Paths |
 | --- | --- | --- | --- |
-| 2026-12-08 | AUTH-02 frontend authentication | Login, registration, editable profile, localStorage JWT lifecycle and clean guarded routes implemented on `feature/auth-frontend`, pending review. Public website unchanged | `uis/backoffice`, `memory-bank` |
+| 2026-12-08 | AUTH-03 password recovery and change | API and backoffice flows implemented on `feature/password-reset`; tests pass with mocked Resend. Live inbox verification awaits locally configured provider credentials | `services/api`, `uis/backoffice`, `memory-bank` |
 
 ## What works today
 
@@ -63,6 +64,18 @@ Last updated: 2026-12-08
   handling, 403 session retention, staff navigation, legacy links, mobile
   profile layout and explicit network-failure recovery. Public pages open
   without tokens.
+- AUTH-03 adds Resend reset emails, generic forgot-password confirmations,
+  expiring single-use signed reset tokens, and current-password changes.
+  All password updates revoke every session and outstanding reset link.
+- AUTH-03 checks: 29 API tests, 14 backoffice transport tests, and the backoffice
+  TypeScript/production build pass. `uv` was unavailable in the validation
+  environment; API tests ran with the existing virtual-environment Python.
+  Browser checks against an isolated API with captured Resend requests verify
+  generic responses, disabled duplicate submissions, matching-password checks,
+  invalid/missing/reused links, password byte validation, old/new login,
+  current-password errors, session revocation, mobile layout, network-failure
+  feedback and success notices.
+  Live provider/inbox delivery remains unverified until local configuration.
 
 ## Not built yet
 
@@ -72,7 +85,7 @@ Last updated: 2026-12-08
 
 ## Planned next steps (in rough priority order)
 
-1. Review AUTH-02 and configure clean-route SPA hosting, then decide on production persistence and deployment protections before real customer files are processed.
+1. Configure Resend and verify live reset-email delivery, then review AUTH-03. Configure clean-route SPA hosting and production persistence/deployment protections before real customer files are processed.
 2. Extend `services/api/` with locations, menus and sales endpoints, keeping M2 domain rules synchronized through shared test vectors.
 3. Extend `uis/backoffice/` with operations sales dashboards per location in USD + COP, then the executive overview (Mariana).
 4. Data pipeline from POS/spreadsheet exports: `data/raw` → `data/pipelines` → `data/process`.

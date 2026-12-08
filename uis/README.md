@@ -25,6 +25,9 @@ The existing Vite/React backoffice includes `/login`, `/register`, and an
 editable `/account/profile`. New accounts have profile access only; staff tools
 remain manager/admin-only. Protected requests send bearer tokens; logout and
 401 responses clear the session and return to login. The website stays public.
+Password recovery is integrated through `/forgot-password`, emailed
+`/reset-password` links, and guarded `/account/change-password`. Successful
+password updates sign out all sessions; the API uses Resend for reset emails.
 
 Organize `uis/` by **different concerns** — each subfolder covers a distinct area of the company (for example, public web vs internal operations) and includes its own technical and functional documentation.
 

@@ -1,6 +1,7 @@
-"""TinyDB storage for users and their one-to-one profiles."""
+"""TinyDB storage for users, profiles and single-use password reset state."""
 
 import os
+import secrets
 from datetime import datetime, timezone
 from pathlib import Path
 from threading import RLock
@@ -38,6 +39,7 @@ def create_user(data: UserCreate) -> StoredUser:
         user = StoredUser(
             id=str(uuid4()), email=data.email, hashed_password=password_hash,
             is_active=True, role=Role.USER, created_at=datetime.now(timezone.utc),
+            password_version=str(uuid4()),
         )
         profile = Profile(id=str(uuid4()), user_id=user.id, name=data.name, phone=data.phone, address=data.address)
         document_id = users.insert(user.model_dump(mode="json"))
@@ -70,7 +72,9 @@ def list_users() -> list[StoredUser]:
 def update_user(user_id: str, data: UserUpdate) -> StoredUser | None:
     changes = data.model_dump(exclude_unset=True, exclude_none=True, mode="json")
     if "password" in changes:
-        changes["hashed_password"] = bcrypt.hash(changes.pop("password"))
+        changes.update(_password_changes(changes.pop("password")))
+    if "email" in changes:
+        changes["reset_token_hash"] = None
     with _lock, open_database() as db:
         users = db.table("users")
         item = users.get(Query().id == user_id)
@@ -80,6 +84,56 @@ def update_user(user_id: str, data: UserUpdate) -> StoredUser | None:
             raise DuplicateEmailError("Email already registered")
         users.update(changes, Query().id == user_id)
         return StoredUser.model_validate({**item, **changes})
+
+
+def _password_changes(password: str) -> dict[str, str | None]:
+    return {
+        "hashed_password": bcrypt.hash(password),
+        "password_version": str(uuid4()),
+        "reset_token_hash": None,
+    }
+
+
+def store_reset_token(user: StoredUser, token_hash: str) -> bool:
+    with _lock, open_database() as db:
+        users = db.table("users")
+        item = users.get(Query().id == user.id)
+        if item is None:
+            return False
+        current = StoredUser.model_validate(item)
+        if not current.is_active or current.password_version != user.password_version or current.email != user.email:
+            return False
+        users.update({"reset_token_hash": token_hash}, Query().id == user.id)
+        return True
+
+
+def reset_password(user_id: str, version: str, token_hash: str, password: str) -> bool:
+    # Consumption and password rotation share one locked TinyDB update.
+    with _lock, open_database() as db:
+        users = db.table("users")
+        item = users.get(Query().id == user_id)
+        if item is None:
+            return False
+        user = StoredUser.model_validate(item)
+        if (not user.is_active or user.password_version != version or user.reset_token_hash is None
+                or not secrets.compare_digest(user.reset_token_hash, token_hash)):
+            return False
+        users.update(_password_changes(password), Query().id == user_id)
+        return True
+
+
+def change_password(user: StoredUser, current_password: str, new_password: str) -> bool:
+    with _lock, open_database() as db:
+        users = db.table("users")
+        item = users.get(Query().id == user.id)
+        if item is None:
+            return False
+        current = StoredUser.model_validate(item)
+        if (not current.is_active or current.password_version != user.password_version
+                or not bcrypt.verify(current_password, current.hashed_password)):
+            return False
+        users.update(_password_changes(new_password), Query().id == user.id)
+        return True
 
 
 def delete_user(user_id: str) -> bool:

@@ -19,3 +19,7 @@ Cada subcarpeta dentro de `services/` debe corresponder a **un servicio concreto
   un proveedor que no existe.
 - [`api/`](./api/README.md#talent-pipeline-api) ofrece rutas de candidatos y
   notas solo para gerentes y administradores, con una base TinyDB inicialmente vacía.
+- [`api/`](./api/README.md#password-recovery-and-change-auth-03) ofrece correos
+  de recuperación con Resend, enlaces de un solo uso con vencimiento, cambios
+  de contraseña verificados y revocación de sesiones. Configura la clave del
+  proveedor en las variables de entorno.

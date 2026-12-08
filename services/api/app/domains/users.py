@@ -44,6 +44,8 @@ def update_user(user_id: str, data: UserUpdate, current: StoredUser = Depends(ge
         raise HTTPException(status_code=422, detail="Credential fields cannot be null")
     if current.role != Role.ADMIN and ({"role", "is_active"} & data.model_fields_set):
         raise HTTPException(status_code=403, detail="Only administrators can change roles or active status")
+    if "password" in data.model_fields_set and current.id == user_id:
+        raise HTTPException(status_code=400, detail="Use /auth/change-password and provide your current password")
     try:
         user = auth_store.update_user(user_id, data)
     except auth_store.DuplicateEmailError as exc:

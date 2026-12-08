@@ -66,10 +66,10 @@ export function createSupplierClient(baseUrl, onSessionEnded, fetchImpl = fetch,
     }
   }
 
-  async function register(data) {
+  async function publicPost(path, data) {
     requireSecureBase();
     const signal = controller.signal;
-    const response = await fetchImpl(`${base}/users`, {
+    const response = await fetchImpl(`${base}${path}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
@@ -143,7 +143,10 @@ export function createSupplierClient(baseUrl, onSessionEnded, fetchImpl = fetch,
   }
 
   return {
-    register, signIn, signOut, request, cancelPendingRequests,
+    register: (data) => publicPost("/users", data),
+    forgotPassword: (email) => publicPost("/auth/forgot-password", { email }),
+    resetPassword: (token, newPassword) => publicPost("/auth/reset-password", { token, new_password: newPassword }),
+    signIn, signOut, request, cancelPendingRequests,
     isAuthenticated: () => Boolean(storage.getItem(TOKEN_STORAGE_KEY)),
   };
 }

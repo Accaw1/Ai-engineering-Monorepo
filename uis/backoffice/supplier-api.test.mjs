@@ -245,3 +245,48 @@ test("superseded sign-in validation cannot clear another tab's session", async (
   await assert.rejects(pending, { name: "AbortError" });
   assert.equal(storage.getItem(TOKEN_STORAGE_KEY), "another-tab-token");
 });
+
+test("recovery calls are public, send exact payloads, and keep reset errors available", async () => {
+  const storage = memoryStorage();
+  storage.setItem(TOKEN_STORAGE_KEY, "existing-session");
+  const calls = [];
+  let failReset = false;
+  const client = createClient("https://api.example.test", () => assert.fail("public recovery cannot end another session"), async (url, options) => {
+    calls.push({ url, options });
+    if (failReset) return json({ detail: "Reset link expired." }, 400);
+    return json({ message: "Accepted" });
+  }, storage);
+  await client.forgotPassword("user@example.test");
+  await client.resetPassword("reset-token", "new-password");
+  assert.deepEqual(calls.map(({ url, options }) => [url, options.method, JSON.parse(options.body)]), [
+    ["https://api.example.test/auth/forgot-password", "POST", { email: "user@example.test" }],
+    ["https://api.example.test/auth/reset-password", "POST", { token: "reset-token", new_password: "new-password" }],
+  ]);
+  for (const { options } of calls) {
+    assert.equal(new Headers(options.headers).has("authorization"), false);
+    assert.equal(options.redirect, "error");
+  }
+  failReset = true;
+  await assert.rejects(client.resetPassword("expired", "password"), (error) => error instanceof ApiResponseError && error.status === 400);
+  assert.equal(storage.getItem(TOKEN_STORAGE_KEY), "existing-session");
+  const insecure = createClient("http://api.example.test", () => {}, () => assert.fail("insecure recovery request"));
+  await assert.rejects(insecure.forgotPassword("user@example.test"), /HTTPS/);
+  await assert.rejects(insecure.resetPassword("token", "password"), /HTTPS/);
+});
+
+test("password changes use the current bearer token without persisting passwords", async () => {
+  const storage = memoryStorage();
+  storage.setItem(TOKEN_STORAGE_KEY, "current-session");
+  const client = createClient("https://api.example.test", () => {}, async (url, options) => {
+    assert.equal(url, "https://api.example.test/auth/change-password");
+    assert.equal(options.headers.get("authorization"), "Bearer current-session");
+    assert.deepEqual(JSON.parse(options.body), { current_password: "old-password", new_password: "new-password" });
+    return json({ message: "Password changed." });
+  }, storage);
+  await client.request("/auth/change-password", {
+    method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ current_password: "old-password", new_password: "new-password" }),
+  });
+  client.signOut();
+  assert.equal(storage.getItem(TOKEN_STORAGE_KEY), null);
+});

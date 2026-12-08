@@ -85,6 +85,29 @@ class User(BaseModel):
 
 class StoredUser(User):
     hashed_password: str
+    password_version: str = ""
+    reset_token_hash: str | None = None
+
+
+class ForgotPassword(StrictModel):
+    email: str
+
+    _email = field_validator("email")(validate_email)
+
+
+class ResetPassword(StrictModel):
+    token: str = Field(max_length=4096)
+    new_password: str
+
+    _password = field_validator("new_password")(validate_password)
+
+
+class ChangePassword(StrictModel):
+    current_password: str
+    new_password: str
+
+    _current_password = field_validator("current_password")(validate_password)
+    _new_password = field_validator("new_password")(validate_password)
 
 
 class Profile(ProfileFields):

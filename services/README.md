@@ -21,3 +21,6 @@ Each subfolder inside `services/` must correspond to **one specific service** (f
   supplier that does not exist.
 - [`api/`](./api/README.md#talent-pipeline-api) provides manager/admin-only
   candidate and note endpoints backed by an initially empty TinyDB database.
+- [`api/`](./api/README.md#password-recovery-and-change-auth-03) provides
+  Resend password-reset emails, single-use expiring links, verified password
+  changes and session revocation. Configure the provider key in the environment.

@@ -22,6 +22,10 @@ las herramientas internas siguen limitadas a gerentes y administradores.
 Las solicitudes protegidas envían tokens bearer; al cerrar sesión o recibir
 un 401, se elimina la sesión y se vuelve al inicio de sesión. El sitio web
 sigue siendo público.
+La recuperación de contraseñas se integra mediante `/forgot-password`,
+enlaces de `/reset-password` por correo y la ruta protegida
+`/account/change-password`. Los cambios de contraseña exitosos cierran todas
+las sesiones; la API utiliza Resend para los correos de recuperación.
 El **Talent Pipeline Tracker** forma parte del [`backoffice`](./backoffice/README.md#talent-pipeline)
 y gestiona las candidaturas de People & Culture mediante la API protegida de Brasaland.
 

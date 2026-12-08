@@ -1,4 +1,4 @@
-"""Stateless JWT authentication and authorization dependencies."""
+"""JWT authentication, credential-version revocation and authorization."""
 
 import os
 from datetime import datetime, timedelta, timezone
@@ -26,10 +26,17 @@ def auth_settings() -> tuple[str, int]:
     return secret, minutes
 
 
-def create_access_token(user_id: str) -> str:
+def create_access_token(user_id: str, *, password_version: str | None = None) -> str:
     secret, minutes = auth_settings()
+    if password_version is None:
+        user = auth_store.get_user(user_id)
+        if user is None:
+            raise ValueError("Cannot issue a token for an unknown user")
+        password_version = user.password_version
     expires = datetime.now(timezone.utc) + timedelta(minutes=minutes)
-    return jwt.encode({"sub": user_id, "exp": expires}, secret, algorithm="HS256")
+    return jwt.encode({
+        "sub": user_id, "exp": expires, "purpose": "access", "version": password_version,
+    }, secret, algorithm="HS256")
 
 
 def get_current_user(token: str = Depends(oauth2_scheme)) -> StoredUser:
@@ -42,12 +49,12 @@ def get_current_user(token: str = Depends(oauth2_scheme)) -> StoredUser:
     try:
         payload = jwt.decode(token, secret, algorithms=["HS256"], options={"require_exp": True, "require_sub": True})
         user_id = payload["sub"]
-        if not isinstance(user_id, str) or not user_id:
+        if not isinstance(user_id, str) or not user_id or payload.get("purpose", "access") != "access":
             raise credentials_error
     except (JWTError, KeyError, TypeError, ValueError, OverflowError) as exc:
         raise credentials_error from exc
     user = auth_store.get_user(user_id)
-    if user is None or not user.is_active:
+    if user is None or not user.is_active or payload.get("version", "") != user.password_version:
         raise credentials_error
     return user
 

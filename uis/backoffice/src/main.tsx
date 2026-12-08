@@ -2,6 +2,7 @@ import { useEffect } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { LoginPage, ProfilePage, RegisterPage } from "@/components/AccountViews";
+import { ForgotPasswordPage, PasswordPage } from "@/components/PasswordViews";
 import { ErrorState, LoadingState } from "@/components/StateViews";
 import { AuthProvider, useAuth } from "@/hooks/AuthContext";
 import { IncidentPage } from "@/components/IncidentPage";
@@ -42,6 +43,7 @@ function BackofficeApp() {
     const titles: Record<string, string> = {
       "/": "Incident Analysis", "/suppliers": "Suppliers", "/talent": "Talent Pipeline",
       "/login": "Sign in", "/register": "Create an account", "/account/profile": "Your profile",
+      "/forgot-password": "Forgot password", "/reset-password": "Reset password", "/account/change-password": "Change password",
     };
     document.title = `${titles[pathname] || "Backoffice"} | Brasaland Backoffice`;
   }, [pathname]);
@@ -52,12 +54,15 @@ function BackofficeApp() {
         <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
           {state.status === "loading" ? <LoadingState label="Checking your session…" />
             : state.status === "error" ? <ErrorState title="We couldn't verify your session" message={state.error}
-              onRetry={() => void restore()}><button className="secondary-button" onClick={signOut}>Clear session</button></ErrorState>
+              onRetry={() => void restore()}><button className="secondary-button" onClick={() => signOut()}>Clear session</button></ErrorState>
             : <Routes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
+              <Route path="/forgot-password" element={<ForgotPasswordPage />} />
+              <Route path="/reset-password" element={<PasswordPage key="reset" mode="reset" />} />
               <Route element={<RequireSession />}>
                 <Route path="/account/profile" element={<ProfilePage />} />
+                <Route path="/account/change-password" element={<PasswordPage key="change" mode="change" />} />
                 <Route element={<RequireSession staffOnly />}>
                   <Route path="/" element={<IncidentPage />} />
                   <Route path="/suppliers" element={<SupplierPage />} />

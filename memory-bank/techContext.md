@@ -17,7 +17,7 @@ Last updated: 2026-12-08
 | --- | --- | --- | --- |
 | `uis/website` | Public Brasaland site: landing `/`, Brasa Points signup `/application.html`, contact `/contact.html` (Milestone 1) | Vite 7, React 19, React Router, Tailwind CSS 4. **No backend**. Forms validate and confirm locally and store nothing | `npm install` · `npm test` (node --test) · `npm run build` |
 | `packages/brasaland-operations` | `@repo/brasaland-operations`: domain types + sales/waste/margin/scoring/validation logic (Milestone 2) | TypeScript 5.7 (strict), tsx, `node:test`, http-server test page | `npm install` · `npm run check` (typecheck + tests) |
-| `services/api` | Central Brasaland service; incident analysis, suppliers, authentication and talent | Python 3.11+, FastAPI, Uvicorn, python-multipart, TinyDB, python-jose, libpass with bcrypt | `uv sync` · `uv run seed` · `uv run python -m unittest discover -s tests -v` |
+| `services/api` | Central Brasaland service; incidents, suppliers, auth, password recovery and talent | Python 3.11+, FastAPI, Uvicorn, python-multipart, TinyDB, python-jose, libpass with bcrypt; Resend REST delivery via standard library | `uv sync` · `uv run seed` · `uv run python -m unittest discover -s tests -v` |
 | `uis/backoffice` | Internal incidents, suppliers, talent and account management | Vite 7, React 19, TypeScript, BrowserRouter and Tailwind 4; localStorage JWT session, client guards and role-aware navigation | `npm install` · `npm test` · `npm run build` (includes typecheck) |
 | `packages/shared` | `@repo/shared-types`: shared type placeholder (`Id`, `BaseEntity`) | TypeScript (no build) | — |
 | `skills/data-analysis` | Product skill: pandas cleaning script + metrics reference | Python | — |
@@ -41,7 +41,8 @@ Last updated: 2026-12-08
 | D13 | **The talent pipeline lives in the Vite/React backoffice and uses manager/admin-protected FastAPI endpoints backed by TinyDB.** The new candidate database starts empty; import later only from an approved export. | Developer decisions on 2026-12-04; the existing external tracker API cannot enforce Brasaland access control | Implemented. The standalone project was removed; existing external records remain there. |
 | D14 | **Migrate the public website to Vite/React**, retaining the separation from the internal backoffice. Preserve the existing HTML entry URLs with BrowserRouter and shared navigation. | Developer decision on 2026-12-04; dependency and migration approval renewed on 2026-12-08 | Merged in PR #11; remains fully public. |
 | D15 | **All backoffice views use one React shell.** Incident upload and CSV export use the same authenticated client as suppliers and talent. The initial migration used HashRouter and an in-memory staff session. | Developer-approved migration and navbar on 2026-12-08; no API or financial-rule changes | Merged in PR #11. Routing and session persistence superseded by D16. |
-| D16 | **AUTH-02 stays in the existing Vite/React backoffice**, using BrowserRouter and localStorage JWTs. Login, registration and editable profile share one auth context; ordinary users get profile access, staff tools require manager/admin. | Developer approved adapting the Next.js-oriented exercise, clean routes and role-aware access on 2026-12-08 | Implemented without new dependencies. Every protected request reads storage; 401/logout clear it, 403 preserves it. |
+| D16 | **AUTH-02 stays in the existing Vite/React backoffice**, using BrowserRouter and localStorage JWTs. Login, registration and editable profile share one auth context; ordinary users get profile access, staff tools require manager/admin. | Developer approved adapting the Next.js-oriented exercise, clean routes and role-aware access on 2026-12-08 | Merged in PR #12. Every protected request reads storage; 401/logout clear it, 403 preserves it. |
+| D17 | **AUTH-03 uses Resend and single-use reset JWTs**, with a SHA-256 digest on the existing TinyDB user and a purpose distinct from access tokens. Every password update rotates a credential version and revokes all sessions and reset links. | Developer chose Resend and full session invalidation on 2026-12-08. Self-service changes require the current password; admin management of other users is retained | Implemented without new dependencies. Reset expiry defaults to 30 minutes (15–60 configurable); live delivery awaits local credentials. |
 
 ## Technical constraints
 
@@ -62,6 +63,19 @@ Last updated: 2026-12-08
   protected 401 responses remove it and redirect to login; 403 does not log out.
   Other tabs synchronize changes; storage/network failures have explicit retry
   and clear-session recovery. The public website has no auth guard.
+- **Password recovery:** backoffice `/forgot-password` and `/reset-password`
+  are public; `/account/change-password` requires a session. Forgot responses
+  do not reveal registration status. Password changes require the current
+  password even for admin self-service; `PUT /users/{id}` cannot bypass this.
+  API resets check signature, expiry, purpose, credential version and a stored
+  token digest. Password update and token consumption share one locked write.
+- **Email configuration:** `RESEND_API_KEY`, optional `RESEND_FROM_EMAIL`,
+  required trusted `PASSWORD_RESET_URL`, and `PASSWORD_RESET_EXPIRE_MINUTES`
+  (15–60, default 30). Resend's onboarding sender reaches only the account email.
+  Provider calls use HTTPS, a 10-second timeout and no redirects. Failures are
+  logged without addresses/tokens/keys; forgot responses remain generic.
+  Secrets belong in process environment or a secret manager, not this checkout's
+  unignored `.env` files. Live email verification is still pending.
 - **Frontend verification:** use `npm test` and `npm run build` in each app. The removed vanilla `app.js` and `suppliers.js` no longer have syntax-check commands. Protected agent instructions still list legacy checks and require separate approval to update.
 - **Secrets:** never commit `.env*` files except `.env.example`. `node_modules/` and `dist/` are git-ignored per project. **The root `.gitignore` is empty**, so check `git status` before committing.
 - **API authentication:** `JWT_SECRET_KEY` and `ACCESS_TOKEN_EXPIRE_MINUTES` are required at startup. `libpass[bcrypt]` is constrained to 1.9.4 because later libpass releases no longer provide the bcrypt extra. TinyDB is not a production multi-process database; backups, HTTPS and external rate limiting are still needed.
