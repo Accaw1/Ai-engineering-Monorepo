@@ -18,7 +18,7 @@ Last updated: 2026-12-08
 | `uis/website` | Public Brasaland site: landing `/`, Brasa Points signup `/application.html`, contact `/contact.html` (Milestone 1) | Vite 7, React 19, React Router, Tailwind CSS 4. **No backend**. Forms validate and confirm locally and store nothing | `npm install` · `npm test` (node --test) · `npm run build` |
 | `packages/brasaland-operations` | `@repo/brasaland-operations`: domain types + sales/waste/margin/scoring/validation logic (Milestone 2) | TypeScript 5.7 (strict), tsx, `node:test`, http-server test page | `npm install` · `npm run check` (typecheck + tests) |
 | `services/api` | Central Brasaland service; incident analysis, suppliers, authentication and talent | Python 3.11+, FastAPI, Uvicorn, python-multipart, TinyDB, python-jose, libpass with bcrypt | `uv sync` · `uv run seed` · `uv run python -m unittest discover -s tests -v` |
-| `uis/backoffice` | Internal incident, supplier and People & Culture talent interfaces | Vite 7, React 19, TypeScript, React Router and Tailwind 4; all views share navigation and staff authentication | `npm install` · `npm test` · `npm run build` (includes typecheck) |
+| `uis/backoffice` | Internal incidents, suppliers, talent and account management | Vite 7, React 19, TypeScript, BrowserRouter and Tailwind 4; localStorage JWT session, client guards and role-aware navigation | `npm install` · `npm test` · `npm run build` (includes typecheck) |
 | `packages/shared` | `@repo/shared-types`: shared type placeholder (`Id`, `BaseEntity`) | TypeScript (no build) | — |
 | `skills/data-analysis` | Product skill: pandas cleaning script + metrics reference | Python | — |
 
@@ -39,8 +39,9 @@ Last updated: 2026-12-08
 | D11 | **Supplier rates use a positive amount and the supplier's market currency**, stored in TinyDB with a UTC last-rate-update timestamp. This is a supplier-specific exception to D5, not a change to the operations `Price` contract | The supplier milestone specifies country-currency rates; the developer approved this exception and TinyDB on 2026-12-03 | Accepted for the supplier directory; use one API worker and do not run the seeder concurrently |
 | D12 | **Users and profiles remain in TinyDB; JWT `sub` is the user's UUID.** Public registration creates ordinary users; suppliers and incidents require managers or admins, and incident results are per uploader | AUTH-01 and the developer's access-policy choices on 2026-12-04 | Accepted. One worker only; provision initial admins locally with `python -m app.admin` |
 | D13 | **The talent pipeline lives in the Vite/React backoffice and uses manager/admin-protected FastAPI endpoints backed by TinyDB.** The new candidate database starts empty; import later only from an approved export. | Developer decisions on 2026-12-04; the existing external tracker API cannot enforce Brasaland access control | Implemented. The standalone project was removed; existing external records remain there. |
-| D14 | **Migrate the public website to Vite/React**, retaining the separation from the internal backoffice. Preserve the existing HTML entry URLs with BrowserRouter and shared navigation. | Developer decision on 2026-12-04; dependency and migration approval renewed on 2026-12-08 | Implemented on the React migration branch. |
-| D15 | **All backoffice views use one React shell, HashRouter, and in-memory manager/admin session.** Incident upload and CSV export use the same authenticated client as suppliers and talent. | Developer-approved migration and navbar on 2026-12-08; no API or financial-rule changes | Implemented. Existing HTML entry URLs remain compatible; reload/sign-out clears access. |
+| D14 | **Migrate the public website to Vite/React**, retaining the separation from the internal backoffice. Preserve the existing HTML entry URLs with BrowserRouter and shared navigation. | Developer decision on 2026-12-04; dependency and migration approval renewed on 2026-12-08 | Merged in PR #11; remains fully public. |
+| D15 | **All backoffice views use one React shell.** Incident upload and CSV export use the same authenticated client as suppliers and talent. The initial migration used HashRouter and an in-memory staff session. | Developer-approved migration and navbar on 2026-12-08; no API or financial-rule changes | Merged in PR #11. Routing and session persistence superseded by D16. |
+| D16 | **AUTH-02 stays in the existing Vite/React backoffice**, using BrowserRouter and localStorage JWTs. Login, registration and editable profile share one auth context; ordinary users get profile access, staff tools require manager/admin. | Developer approved adapting the Next.js-oriented exercise, clean routes and role-aware access on 2026-12-08 | Implemented without new dependencies. Every protected request reads storage; 401/logout clear it, 403 preserves it. |
 
 ## Technical constraints
 
@@ -49,7 +50,18 @@ Last updated: 2026-12-08
 - **Rounding:** financial results are rounded to **2 decimals** at the end of a calculation, not at each step.
 - **Time zones:** locations run in `America/Bogota` (Colombia) and `America/New_York` (Florida). Today, `calculateDailyRevenue` matches calendar days in the **runtime's local time zone**. Don't change that behaviour without a decision recorded here.
 - **The website has no backend.** It must not send or store form data until a `services/` endpoint exists and the developer approves wiring it.
-- **Backoffice routing:** `/#/` is incidents, `/#/suppliers` is procurement, `/#/talent` is the candidate list, and `/#/candidates/...` holds candidate workflows. Existing `suppliers.html` and `talent.html` links select their corresponding view when no hash is supplied. In-app navigation retains the shared staff session; tokens are never persisted.
+- **Backoffice routing:** `/` is incidents, `/suppliers` is procurement,
+  `/talent` is the candidate list, and `/candidates/...` holds candidate
+  workflows. `/login` and `/register` are public account forms;
+  `/account/profile` requires a session. Staff views require manager/admin.
+  Legacy HTML entry URLs and old root hash links map to clean routes.
+  Production hosting must fall back to `index.html` for SPA paths.
+- **Frontend sessions:** only the JWT persists, under
+  `brasaland.access_token` in localStorage. Bootstrap validates via `/auth/me`;
+  every protected call reads storage and sends bearer authorization. Logout and
+  protected 401 responses remove it and redirect to login; 403 does not log out.
+  Other tabs synchronize changes; storage/network failures have explicit retry
+  and clear-session recovery. The public website has no auth guard.
 - **Frontend verification:** use `npm test` and `npm run build` in each app. The removed vanilla `app.js` and `suppliers.js` no longer have syntax-check commands. Protected agent instructions still list legacy checks and require separate approval to update.
 - **Secrets:** never commit `.env*` files except `.env.example`. `node_modules/` and `dist/` are git-ignored per project. **The root `.gitignore` is empty**, so check `git status` before committing.
 - **API authentication:** `JWT_SECRET_KEY` and `ACCESS_TOKEN_EXPIRE_MINUTES` are required at startup. `libpass[bcrypt]` is constrained to 1.9.4 because later libpass releases no longer provide the bcrypt extra. TinyDB is not a production multi-process database; backups, HTTPS and external rate limiting are still needed.

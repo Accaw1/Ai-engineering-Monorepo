@@ -6,24 +6,32 @@ Last updated: 2026-12-08
 
 ## Current focus
 
-**React migration and navigation** (branch `feature/react-navigation`):
+**AUTH-02 frontend authentication** (branch `feature/auth-frontend`):
 
-- The developer chose Vite/React for both frontends, with the tracker integrated
-  into the backoffice, and approved the necessary frontend dependencies.
+- React migration and shared navigation were merged in PR #11.
+- The developer approved retaining Vite/React for the Next.js-oriented AUTH-02
+  exercise, clean BrowserRouter routes, and profile-only access for ordinary
+  users. Staff tools remain manager/admin-only; no new dependencies are needed.
+- The backoffice includes `/login`, `/register`, and `/account/profile`.
+  Registration sends optional profile fields and signs in automatically;
+  profile updates use the existing protected API.
+- JWTs now persist in `localStorage` under `brasaland.access_token`. Every
+  protected request reads the current token. Logout and protected 401 responses
+  remove it and return to login; 403 preserves the session and reports denial.
+- Bootstrap validates stored tokens through `/auth/me`; network/storage errors
+  show explicit recovery actions. Legacy HTML and root hash links still work.
 - [`services/api`](../services/api) now has manager/admin-only talent endpoints
   backed by an initially empty TinyDB database. Existing tracker UI validation
   is enforced by the API, with developer approval.
 - The React talent pipeline is integrated into the backoffice and the
   standalone tracker was removed. Existing external records remain outside
   Brasaland login; do not import data until an approved export is available.
-- Incidents and suppliers now join talent in one React backoffice with shared
-  navigation and an in-memory staff session. Incident upload and export send
-  bearer tokens; expired/revoked access clears all protected views.
+- Incidents, suppliers and talent share the guarded React backoffice. Ordinary
+  users are redirected to profile rather than mounting staff views.
 - The public website now uses React and React Router, retaining its HTML entry
   URLs, home-section links, styling, and local-only forms. Existing validators
   are reused; no backend or financial rules changed.
-- The developer explicitly approved both migrations, required dependencies,
-  and removal of superseded vanilla files on 2026-12-08.
+- AUTH-02 leaves the public website unchanged and entirely public.
 - Memory-bank reorganization remains outside this migration. TinyDB is not
   production-ready; external candidate data is unchanged.
 
@@ -53,6 +61,7 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 
 ## Next immediate step
 
-Review the React migration and address production persistence/deployment
-protections before processing real customer data. Handle the requested
-memory-bank reorganization and development dependency advisories separately.
+Review AUTH-02, configure the backoffice host's SPA fallback for clean direct
+links, and address production persistence/deployment protections before
+processing real customer data. Handle memory-bank reorganization and
+development dependency advisories separately.

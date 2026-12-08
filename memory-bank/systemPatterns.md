@@ -9,7 +9,7 @@ Last updated: 2026-12-08
 | Path | What goes here | Status | Rules |
 | --- | --- | --- | --- |
 | `uis/website` | **Public corporate website.** Home route `/`. Brand and copy aligned with `CONTEXT.md`/`BRIEFING.md` | **Exists** (Vite + React + Tailwind; BrowserRouter, shared navbar/footer) | All public pages go here. Don't start a second public site |
-| `uis/backoffice` | **Internal company app** with its own layout, separate from the public site. Entry view on `/`. Home for operations, procurement, HR, training and executive dashboards | **Exists.** React incident, supplier and talent views with HashRouter and one staff session | Extend this app for internal features; don't create sibling dashboards |
+| `uis/backoffice` | **Internal company app** with its own layout, separate from the public site. Entry view on `/`. Home for operations, procurement, HR, training and executive dashboards | **Exists.** React incident, supplier, talent and account views with BrowserRouter, one persistent JWT session and role guards | Extend this app for internal features; don't create sibling dashboards or a separate auth app |
 | `services/` | **Backend APIs and services.** One centralized FastAPI app (`services/api/`) with domain routers. One subfolder per service | **Exists.** Incident domain uses a router, service, schemas and pure analysis module | Add endpoints to the same API. A new subfolder only for a worker that must run separately. Each service gets a README |
 | `uis/<other>` | Other UIs, each covering a different concern | No separate internal tracker | **Don't add new internal tools as siblings.** New internal features go into `uis/backoffice`. Adding a new `uis/` subfolder needs developer confirmation |
 
@@ -69,3 +69,8 @@ Defined in `packages/brasaland-operations/src/types/models.ts`, following `BRIEF
 - The talent API stores candidates and notes in a separate TinyDB file and
   requires manager or admin access. The backoffice talent page uses this API;
   external records were not automatically imported or deleted.
+- Backoffice auth is a client context and shared transport in the existing app:
+  `/login` and `/register` call the API; `/account/profile` edits the linked
+  profile. Tokens persist in localStorage and are validated through `/auth/me`.
+  All staff routes stay manager/admin-only; ordinary users can manage their
+  profile. The public website has no token checks or auth redirects.

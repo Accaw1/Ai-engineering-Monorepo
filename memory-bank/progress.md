@@ -18,19 +18,20 @@ Last updated: 2026-12-08
 | 2026-12-03 | Supplier directory | TinyDB supplier API, initial import and procurement backoffice (PR #7) | `services/api/`, `uis/backoffice/` |
 | 2026-12-04 | API authentication | TinyDB users and profiles, JWT login, account permissions and staff-only internal routes | `services/api/` |
 | 2026-12-04 | Supplier directory fixes | Missing supplier deletion returns 404 across supported TinyDB versions; supplier page uses staff sign-in and bearer tokens (PR #9) | `services/api`, `uis/backoffice` |
+| 2026-12-08 | React migration and navigation | Incident/supplier React views, integrated talent, shared backoffice navbar and authenticated incident requests; public React site with preserved entry URLs and local forms (PR #11) | `uis/backoffice`, `uis/website`, `memory-bank` |
 
 ## In progress
 
 | Started | Milestone | Deliverable | Paths |
 | --- | --- | --- | --- |
-| 2026-12-04 | React migration and talent integration | Talent integration is delivered; remaining React pages, shared navigation/session, and public React forms are implemented on `feature/react-navigation`, pending review. Memory-bank reorganization remains separate | `uis/backoffice`, `uis/website`, `memory-bank` |
+| 2026-12-08 | AUTH-02 frontend authentication | Login, registration, editable profile, localStorage JWT lifecycle and clean guarded routes implemented on `feature/auth-frontend`, pending review. Public website unchanged | `uis/backoffice`, `memory-bank` |
 
 ## What works today
 
 - Website builds and its validation tests pass (`uis/website`: `npm test`, `npm run build`).
 - Operations package typechecks and its test suite passes (`packages/brasaland-operations`: `npm run check`).
 - All backoffice views build with Vite/React/TypeScript and use the protected
-  Brasaland API through one in-memory staff session and shared navbar.
+  Brasaland API through one persistent JWT session and shared navbar.
 - The website has React home, signup and contact views, shared navigation and
   footer, preserved HTML entry URLs, and local-only validated forms.
 - Incident analyzer tests match 100 total, 96 valid, 4 invalid, all category/status counts and a 3.46 satisfaction average.
@@ -42,14 +43,26 @@ Last updated: 2026-12-08
   and incidents, and per-uploader incident exports.
 - The API exposes manager/admin-only candidate and note operations against a
   separate, initially empty TinyDB database. No existing records were imported.
-- Supplier, talent and incident views share manager/admin sign-in. Supplier
+- Supplier, talent and incident views require manager/admin sign-in. Supplier
   list, registration, rate and status requests and incident upload/download
-  carry bearer tokens. Sign-out, reload or expired access clears the session.
+  carry bearer tokens. Reload restores valid sessions; sign-out and protected
+  401 responses clear them. Authorization failures (403) retain profile access.
+- Login and registration use the existing auth endpoints. Ordinary users land
+  on their editable profile; staff users land on incidents. Registration errors
+  appear beside fields, including duplicate email and password byte limits.
+- Profile displays email and linked data from `/auth/me`, updates contact fields
+  through `/profiles/me`, and supports clearing optional fields.
 - React migration checks: 12 website validation tests and 7 backoffice client
   tests pass; both production builds pass, including the backoffice typecheck.
   Browser checks used synthetic API responses for shared-session navigation,
   supplier rate/status/filter operations, incident analysis/export, and public
   form validation/reset and dependent selects. Public mobile navigation passed.
+- AUTH-02: 12 backoffice transport tests and the TypeScript/production build
+  pass. Real isolated-API browser checks cover registration, field errors,
+  login, profile persistence, bearer requests, route guards, logout, 401
+  handling, 403 session retention, staff navigation, legacy links, mobile
+  profile layout and explicit network-failure recovery. Public pages open
+  without tokens.
 
 ## Not built yet
 
@@ -59,7 +72,7 @@ Last updated: 2026-12-08
 
 ## Planned next steps (in rough priority order)
 
-1. Review the React migration, then decide on production persistence and deployment protections before real customer files are processed.
+1. Review AUTH-02 and configure clean-route SPA hosting, then decide on production persistence and deployment protections before real customer files are processed.
 2. Extend `services/api/` with locations, menus and sales endpoints, keeping M2 domain rules synchronized through shared test vectors.
 3. Extend `uis/backoffice/` with operations sales dashboards per location in USD + COP, then the executive overview (Mariana).
 4. Data pipeline from POS/spreadsheet exports: `data/raw` → `data/pipelines` → `data/process`.

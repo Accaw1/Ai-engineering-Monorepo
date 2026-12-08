@@ -13,6 +13,20 @@ export class ApiResponseError extends Error {
   }
 }
 
+export function fieldErrorsFrom(error, fields) {
+  /** @type {Record<string, string>} */
+  const errors = {};
+  if (!(error instanceof ApiResponseError)) return errors;
+  if (error.status === 409 && fields.includes("email")) errors.email = error.message;
+  if (Array.isArray(error.detail)) {
+    for (const issue of error.detail) {
+      const field = issue.loc.at(-1);
+      if (fields.includes(field)) errors[field] = issue.msg;
+    }
+  }
+  return errors;
+}
+
 async function readResponse(response) {
   if (response.status === 204) return null;
   const contentType = response.headers.get("content-type") || "";
@@ -22,24 +36,54 @@ async function readResponse(response) {
   return body;
 }
 
-export function createSupplierClient(baseUrl, onSessionEnded, fetchImpl = fetch) {
-  let token = null;
+export const TOKEN_STORAGE_KEY = "brasaland.access_token";
+
+const browserStorage = {
+  getItem: (key) => localStorage.getItem(key),
+  setItem: (key, value) => localStorage.setItem(key, value),
+  removeItem: (key) => localStorage.removeItem(key),
+};
+
+export function createSupplierClient(baseUrl, onSessionEnded, fetchImpl = fetch, storage = browserStorage) {
   let controller = new AbortController();
   const base = baseUrl.replace(/\/+$/, "");
 
-  function signOut() {
-    token = null;
+  function cancelPendingRequests() {
     controller.abort();
     controller = new AbortController();
   }
 
-  async function signIn(email, password) {
-    signOut();
+  function signOut() {
+    cancelPendingRequests();
+    storage.removeItem(TOKEN_STORAGE_KEY);
+  }
+
+  function requireSecureBase() {
     const url = new URL(base);
     const localHttp = url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
     if (url.protocol !== "https:" && !localHttp) {
       throw new Error("The API must use HTTPS except on localhost.");
     }
+  }
+
+  async function register(data) {
+    requireSecureBase();
+    const signal = controller.signal;
+    const response = await fetchImpl(`${base}/users`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+      redirect: "error",
+      signal,
+    });
+    const result = await readResponse(response);
+    signal.throwIfAborted();
+    return result;
+  }
+
+  async function signIn(email, password) {
+    signOut();
+    requireSecureBase();
     const signal = controller.signal;
     const login = await fetchImpl(`${base}/auth/login`, {
       method: "POST",
@@ -49,25 +93,27 @@ export function createSupplierClient(baseUrl, onSessionEnded, fetchImpl = fetch)
       signal,
     });
     const result = await readResponse(login);
+    signal.throwIfAborted();
+    if (storage.getItem(TOKEN_STORAGE_KEY) !== null) throw new DOMException("The session changed.", "AbortError");
     if (!result || typeof result.access_token !== "string" || !result.access_token) {
       throw new Error("The API did not return an access token.");
     }
-    const me = await fetchImpl(`${base}/auth/me`, {
-      headers: { Authorization: `Bearer ${result.access_token}` },
-      redirect: "error",
-      signal,
-    });
-    const user = await readResponse(me);
-    signal.throwIfAborted();
-    if (!user || (user.role !== "manager" && user.role !== "admin")) {
-      throw new Error("Manager or administrator access is required.");
+    storage.setItem(TOKEN_STORAGE_KEY, result.access_token);
+    try {
+      return await request("/auth/me");
+    } catch (error) {
+      if (!signal.aborted && storage.getItem(TOKEN_STORAGE_KEY) === result.access_token) signOut();
+      throw error;
     }
-    token = result.access_token;
-    return user;
   }
 
   async function request(path, options = {}) {
-    if (!token) throw new Error("Sign in with a staff account first.");
+    requireSecureBase();
+    const token = storage.getItem(TOKEN_STORAGE_KEY);
+    if (!token) {
+      onSessionEnded("Sign in to continue.");
+      throw new Error("Sign in to continue.");
+    }
     const { responseType, ...init } = options;
     const signal = init.signal
       ? AbortSignal.any([controller.signal, init.signal])
@@ -76,24 +122,28 @@ export function createSupplierClient(baseUrl, onSessionEnded, fetchImpl = fetch)
     headers.set("Authorization", `Bearer ${token}`);
     const response = await fetchImpl(`${base}${path}`, { ...init, headers, redirect: "error", signal });
     signal.throwIfAborted();
-    if (response.status === 401 || response.status === 403) {
-      const message = response.status === 401
-        ? "Your session has expired. Sign in again."
-        : "Staff access is required. Sign in with an authorized account.";
+    if (storage.getItem(TOKEN_STORAGE_KEY) !== token) throw new DOMException("The session changed.", "AbortError");
+    if (response.status === 401) {
+      const message = "Your session has expired. Sign in again.";
       signOut();
       onSessionEnded(message);
-      throw new Error(message);
+      throw new ApiResponseError(401, { detail: message });
     }
     if (responseType === "blob") {
       if (!response.ok) await readResponse(response);
       const result = await response.blob();
       signal.throwIfAborted();
+      if (storage.getItem(TOKEN_STORAGE_KEY) !== token) throw new DOMException("The session changed.", "AbortError");
       return result;
     }
     const result = await readResponse(response);
     signal.throwIfAborted();
+    if (storage.getItem(TOKEN_STORAGE_KEY) !== token) throw new DOMException("The session changed.", "AbortError");
     return result;
   }
 
-  return { signIn, signOut, request, isAuthenticated: () => token !== null };
+  return {
+    register, signIn, signOut, request, cancelPendingRequests,
+    isAuthenticated: () => Boolean(storage.getItem(TOKEN_STORAGE_KEY)),
+  };
 }

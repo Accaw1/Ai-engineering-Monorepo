@@ -14,8 +14,14 @@ validación y las métricas resumidas, y descargar los resultados analizados.
 El backoffice también incluye un directorio de proveedores con filtros por
 país y categoría, registro, actualización de tarifas y suspensión.
 Incidentes, proveedores y talento son vistas React con una barra de navegación
-común y una sesión en memoria para gerentes y administradores, incluidas las
+común y una sesión JWT persistente, incluidas las
 exportaciones autenticadas de incidentes.
+El backoffice Vite/React existente incluye `/login`, `/register` y un perfil
+editable en `/account/profile`. Las cuentas nuevas solo tienen acceso al perfil;
+las herramientas internas siguen limitadas a gerentes y administradores.
+Las solicitudes protegidas envían tokens bearer; al cerrar sesión o recibir
+un 401, se elimina la sesión y se vuelve al inicio de sesión. El sitio web
+sigue siendo público.
 El **Talent Pipeline Tracker** forma parte del [`backoffice`](./backoffice/README.md#talent-pipeline)
 y gestiona las candidaturas de People & Culture mediante la API protegida de Brasaland.
 
