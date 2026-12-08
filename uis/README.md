@@ -7,7 +7,9 @@ The two main projects stored here are:
 - **`website`** — the company's public-facing web presence.
 - **`backoffice`** — the internal admin application. This is the ideal place to develop multiple solutions within a single project: authentication, people management, operations management, internal communication, and other back-office capabilities.
 
-The Brasaland public website is in [`website/`](./website/README.md). It provides the landing page and a locally simulated contact form; see its README for Codespaces run instructions.
+The Brasaland public website is in [`website/`](./website/README.md). Its
+Vite/React app provides the landing, Brasa Points, and locally simulated contact
+pages with shared navigation; see its README for Codespaces run instructions.
 
 The **Talent Pipeline Tracker** is part of the [`backoffice`](./backoffice/README.md#talent-pipeline). It supports the People & Culture candidate workflow through the protected Brasaland API.
 
@@ -17,8 +19,8 @@ metrics, and downloads the analyzed results.
 
 The backoffice also includes a supplier directory with country and category
 filters, registration, rate updates, and supplier suspension.
-Its supplier page supports manager/admin sign-in; the incident page does not yet
-send authentication tokens.
+Incidents, suppliers, and talent are React views with a shared navbar and
+one in-memory manager/admin session, including authenticated incident exports.
 
 Organize `uis/` by **different concerns** — each subfolder covers a distinct area of the company (for example, public web vs internal operations) and includes its own technical and functional documentation.
 

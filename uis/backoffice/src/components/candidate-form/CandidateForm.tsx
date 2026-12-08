@@ -92,7 +92,7 @@ export function CandidateForm(props: Props) {
     }
   }
 
-  const cancelHref = props.mode === "edit" ? `/candidates/${props.candidate.id}` : "/";
+  const cancelHref = props.mode === "edit" ? `/candidates/${props.candidate.id}` : "/talent";
 
   return (
     <form onSubmit={onSubmit} noValidate className="space-y-6 rounded-lg border border-line bg-white p-6">

@@ -1,5 +1,4 @@
-import { Link } from "react-router-dom";
-import { ACTIVE_SEARCH } from "@/lib/company";
+import { Link, NavLink } from "react-router-dom";
 
 export function AppHeader() {
   return (
@@ -13,18 +12,16 @@ export function AppHeader() {
             B
           </span>
           <span className="leading-tight">
-            <span className="block font-display text-lg">Brasaland Talent Pipeline</span>
+            <span className="block font-display text-lg">Brasaland Backoffice</span>
             <span className="block text-xs text-muted">
-              {ACTIVE_SEARCH.department} · {ACTIVE_SEARCH.position} search
+              Operations · Procurement · People & Culture
             </span>
           </span>
         </Link>
-        <nav className="flex items-center gap-2 text-sm">
-          <a href="./index.html" className="rounded-md px-3 py-2 font-medium hover:bg-paper">Incidents</a>
-          <a href="./suppliers.html" className="rounded-md px-3 py-2 font-medium hover:bg-paper">Suppliers</a>
-          <Link to="/" className="rounded-md px-3 py-2 font-medium hover:bg-paper">
-            Candidates
-          </Link>
+        <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-2 text-sm">
+          <NavLink end to="/" className="nav-item">Incidents</NavLink>
+          <NavLink to="/suppliers" className="nav-item">Suppliers</NavLink>
+          <NavLink to="/talent" className="nav-item">Talent pipeline</NavLink>
           <Link
             to="/candidates/new"
             className="rounded-md bg-flame px-3 py-2 font-semibold text-white hover:bg-flame-dark"

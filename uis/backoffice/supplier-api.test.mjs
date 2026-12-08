@@ -91,6 +91,7 @@ test("caller cancellation aborts only that request and validation details remain
     if (url.endsWith("/invalid")) return json({ detail: [{ loc: ["body", "email"], msg: "Invalid email" }] }, 422);
     return new Promise((resolve) => { resolveRequest = resolve; });
   });
+
   await client.signIn("staff@example.com", "password");
   const controller = new AbortController();
   const pending = client.request("/talent/records", { signal: controller.signal });
@@ -104,4 +105,40 @@ test("caller cancellation aborts only that request and validation details remain
     assert.equal(error.detail[0].loc[1], "email");
     return true;
   });
+});
+
+test("incident upload and CSV export share the staff session without a multipart content-type override", async () => {
+  const calls = [];
+  const client = createSupplierClient("http://localhost:8000", () => assert.fail("unexpected sign out"), async (url, options) => {
+    calls.push({ url, options });
+    if (url.endsWith("/auth/login")) return json({ access_token: "test-token" });
+    if (url.endsWith("/auth/me")) return json({ role: "manager" });
+    if (url.endsWith("/export")) return new Response("total_records,100\n", { headers: { "Content-Type": "text/csv" } });
+    return json({ total_records: 100, valid_records: 96, invalid_records: 4 });
+  });
+  await client.signIn("staff@example.com", "password");
+  const body = new FormData();
+  body.append("file", new Blob(["synthetic csv"]), "incidents.csv");
+  assert.equal((await client.request("/api/incidents/analyze", { method: "POST", body })).valid_records, 96);
+  const csv = await client.request("/api/incidents/results/export", { responseType: "blob" });
+  assert.equal(await csv.text(), "total_records,100\n");
+  assert.equal(calls[2].options.body, body);
+  assert.equal(calls[2].options.headers.has("content-type"), false);
+  assert.equal(calls[3].options.headers.get("authorization"), "Bearer test-token");
+});
+
+test("CSV download reports API errors and expired access rather than downloading them", async () => {
+  let status = 404;
+  const ended = [];
+  const client = createSupplierClient("http://localhost:8000", (message) => ended.push(message), async (url) => {
+    if (url.endsWith("/auth/login")) return json({ access_token: "test-token" });
+    if (url.endsWith("/auth/me")) return json({ role: "admin" });
+    return json({ detail: "No analysis available." }, status);
+  });
+  await client.signIn("staff@example.com", "password");
+  await assert.rejects(client.request("/api/incidents/results/export", { responseType: "blob" }), /No analysis available/);
+  status = 401;
+  await assert.rejects(client.request("/api/incidents/results/export", { responseType: "blob" }), /expired/);
+  assert.equal(client.isAuthenticated(), false);
+  assert.equal(ended.length, 1);
 });

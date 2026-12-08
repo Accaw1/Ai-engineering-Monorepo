@@ -13,10 +13,16 @@ validación y las métricas resumidas, y descargar los resultados analizados.
 
 El backoffice también incluye un directorio de proveedores con filtros por
 país y categoría, registro, actualización de tarifas y suspensión.
-La página de proveedores admite el inicio de sesión de gerentes y
-administradores; la página de incidentes aún no envía tokens de autenticación.
+Incidentes, proveedores y talento son vistas React con una barra de navegación
+común y una sesión en memoria para gerentes y administradores, incluidas las
+exportaciones autenticadas de incidentes.
 El **Talent Pipeline Tracker** forma parte del [`backoffice`](./backoffice/README.md#talent-pipeline)
 y gestiona las candidaturas de People & Culture mediante la API protegida de Brasaland.
+
+El sitio público de Brasaland está en [`website/`](./website/README.md). Su
+aplicación Vite/React ofrece las páginas de inicio, Brasa Points y contacto
+simulado localmente con navegación compartida. Consulta su README para las
+instrucciones de ejecución en Codespaces.
 
 Organiza `uis/` por **distintas áreas de la compañía** — cada subcarpeta agrupa un ámbito diferente (por ejemplo, web pública frente a operaciones internas) e incluye su propia documentación técnica y funcional.
 

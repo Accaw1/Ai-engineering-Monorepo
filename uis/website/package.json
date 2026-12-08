@@ -9,7 +9,13 @@
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --test"
   },
+  "dependencies": {
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "react-router-dom": "^7.18.7"
+  },
   "devDependencies": {
+    "@vitejs/plugin-react": "^5",
     "@tailwindcss/vite": "^4.1.13",
     "tailwindcss": "^4.1.13",
     "vite": "^7.1.7"

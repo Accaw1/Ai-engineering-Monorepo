@@ -1,6 +1,8 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { createRoot } from "react-dom/client";
-import { HashRouter, Link, Route, Routes, useParams } from "react-router-dom";
+import { HashRouter, Link, Route, Routes, useLocation, useParams } from "react-router-dom";
+import { IncidentPage } from "@/components/IncidentPage";
+import { SupplierPage } from "@/components/SupplierPage";
 import { AppHeader } from "@/components/AppHeader";
 import { CandidateDetailView } from "@/components/candidate-detail/CandidateDetailView";
 import { CandidateForm } from "@/components/candidate-form/CandidateForm";
@@ -11,6 +13,7 @@ import { CandidateProvider } from "@/hooks/CandidateContext";
 import { ACTIVE_SEARCH } from "@/lib/company";
 import { setSessionEndedHandler, staffClient } from "@/services/staff-session";
 import "./globals.css";
+import "../styles.css";
 
 interface StaffUser {
   email: string;
@@ -27,10 +30,16 @@ function CandidateRoute({ edit }: { edit: boolean }) {
   );
 }
 
-function TalentApp() {
+function BackofficeApp() {
+  const { pathname } = useLocation();
   const [user, setUser] = useState<StaffUser | null>(null);
   const [message, setMessage] = useState("");
   const [busy, setBusy] = useState(false);
+
+  useEffect(() => {
+    const page = pathname === "/" ? "Incident Analysis" : pathname === "/suppliers" ? "Suppliers" : "Talent Pipeline";
+    document.title = `${page} | Brasaland Backoffice`;
+  }, [pathname]);
 
   useEffect(() => {
     setSessionEndedHandler((reason) => {
@@ -64,9 +73,9 @@ function TalentApp() {
 
   return (
     <div className="flex min-h-screen flex-col bg-paper font-sans text-ink">
+      <AppHeader />
       {user ? (
         <ToastProvider>
-          <AppHeader />
           <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-4 pt-4 text-sm sm:px-6">
             <span>Signed in as {user.email} ({user.role})</span>
             <button type="button" className="rounded-md border border-line bg-white px-3 py-2" onClick={() => {
@@ -77,7 +86,9 @@ function TalentApp() {
           </div>
           <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
             <Routes>
-              <Route path="/" element={<div className="space-y-6"><section>
+              <Route path="/" element={<IncidentPage />} />
+              <Route path="/suppliers" element={<SupplierPage />} />
+              <Route path="/talent" element={<div className="space-y-6"><section>
                 <p className="text-xs font-semibold uppercase tracking-widest text-flame">Active search</p>
                 <h1 className="mt-1 font-display text-3xl sm:text-4xl">{ACTIVE_SEARCH.position} candidates</h1>
                 <p className="mt-2 max-w-3xl text-sm text-muted">
@@ -85,23 +96,19 @@ function TalentApp() {
                 </p>
               </section><CandidateListView /></div>} />
               <Route path="/candidates/new" element={<div className="mx-auto max-w-3xl space-y-6">
-                <Link to="/" className="text-sm font-medium text-muted hover:text-flame">← Back to candidates</Link>
+                <Link to="/talent" className="text-sm font-medium text-muted hover:text-flame">← Back to candidates</Link>
                 <h1 className="font-display text-3xl">Register a candidate</h1>
                 <CandidateForm mode="create" />
               </div>} />
               <Route path="/candidates/:id" element={<CandidateRoute edit={false} />} />
               <Route path="/candidates/:id/edit" element={<CandidateRoute edit />} />
-              <Route path="*" element={<p>Page not found. <Link to="/">Back to candidates</Link></p>} />
+              <Route path="*" element={<p>Page not found. <Link to="/">Back to incidents</Link></p>} />
             </Routes>
           </main>
         </ToastProvider>
       ) : (
         <main className="mx-auto w-full max-w-xl flex-1 px-4 py-12">
-          <nav className="mb-6 flex gap-4 text-sm">
-            <a href="./index.html">Incidents</a>
-            <a href="./suppliers.html">Suppliers</a>
-          </nav>
-          <h1 className="font-display text-3xl">Talent pipeline</h1>
+          <h1 className="font-display text-3xl">Staff sign in</h1>
           <p className="mt-2 text-muted">Sign in with a manager or administrator account.</p>
           <form onSubmit={signIn} className="mt-6 space-y-4 rounded-lg border border-line bg-white p-6">
             <label className="block text-sm font-semibold">Email
@@ -118,14 +125,16 @@ function TalentApp() {
         </main>
       )}
       <footer className="border-t border-line py-4 text-center text-xs text-muted">
-        Brasaland Digital · Internal use — candidate data is confidential.
+        Brasaland Digital · Internal use — staff and customer data is confidential.
       </footer>
     </div>
   );
 }
 
 const root = document.getElementById("root");
-if (!root) throw new Error("Talent app root is missing.");
+if (!root) throw new Error("Backoffice app root is missing.");
 const reactRoot = createRoot(root);
-reactRoot.render(<HashRouter><TalentApp /></HashRouter>);
+if (!window.location.hash && window.location.pathname.endsWith("/suppliers.html")) window.location.hash = "/suppliers";
+if (!window.location.hash && window.location.pathname.endsWith("/talent.html")) window.location.hash = "/talent";
+reactRoot.render(<HashRouter><BackofficeApp /></HashRouter>);
 if (import.meta.hot) import.meta.hot.dispose(() => reactRoot.unmount());
