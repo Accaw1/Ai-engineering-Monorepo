@@ -1,15 +1,16 @@
-"""Login and current-user endpoints."""
+"""Login, current-user and password recovery endpoints."""
 
 import secrets
 
-from fastapi import APIRouter, Depends, HTTPException, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException, Request, Response
 from fastapi.concurrency import run_in_threadpool
 from passlib.hash import bcrypt
 from pydantic import ValidationError
 
 from .. import auth_store
-from ..auth_models import Login, StoredUser, Token, UserWithProfile
+from ..auth_models import ChangePassword, ForgotPassword, Login, ResetPassword, StoredUser, Token, UserWithProfile
 from ..auth_security import create_access_token, get_current_user
+from ..password_recovery import FORGOT_CONFIRMATION, consume_reset_token, request_password_reset
 
 router = APIRouter(prefix="/auth", tags=["auth"])
 _dummy_hash = bcrypt.hash(secrets.token_urlsafe(32))
@@ -62,7 +63,7 @@ def authenticate(credentials: Login) -> Token:
     valid_password = bcrypt.verify(credentials.password, user.hashed_password if user else _dummy_hash)
     if user is None or not valid_password or not user.is_active:
         raise HTTPException(status_code=401, detail="Invalid credentials", headers={"WWW-Authenticate": "Bearer"})
-    return Token(access_token=create_access_token(user.id))
+    return Token(access_token=create_access_token(user.id, password_version=user.password_version))
 
 
 @router.get("/me", response_model=UserWithProfile)
@@ -71,3 +72,26 @@ def me(user: StoredUser = Depends(get_current_user)) -> UserWithProfile:
     if profile is None:
         raise HTTPException(status_code=500, detail="User profile is missing")
     return UserWithProfile(**user.model_dump(exclude={"hashed_password"}), profile=profile)
+
+
+@router.post("/forgot-password")
+def forgot_password(data: ForgotPassword, background: BackgroundTasks, response: Response) -> dict[str, str]:
+    response.headers["Cache-Control"] = "no-store"
+    background.add_task(request_password_reset, data.email)
+    return {"message": FORGOT_CONFIRMATION}
+
+
+@router.post("/reset-password")
+def reset_password(data: ResetPassword, response: Response) -> dict[str, str]:
+    response.headers["Cache-Control"] = "no-store"
+    if not consume_reset_token(data.token, data.new_password):
+        raise HTTPException(status_code=400, detail="This reset link is invalid, expired, or already used. Request a new link.")
+    return {"message": "Password reset. Sign in with your new password."}
+
+
+@router.post("/change-password")
+def change_password(data: ChangePassword, response: Response, user: StoredUser = Depends(get_current_user)) -> dict[str, str]:
+    response.headers["Cache-Control"] = "no-store"
+    if not auth_store.change_password(user, data.current_password, data.new_password):
+        raise HTTPException(status_code=400, detail="Current password is incorrect or your credentials changed.")
+    return {"message": "Password changed. All sessions have been signed out. Sign in with your new password."}

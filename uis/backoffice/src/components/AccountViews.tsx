@@ -45,6 +45,7 @@ export function LoginPage() {
       {message && <InlineAlert tone="error">{message}</InlineAlert>}
       <button disabled={busy} className={buttonClass}>{busy ? "Signing in…" : "Sign in"}</button>
     </form>
+    <p className="mt-4 text-sm"><Link to="/forgot-password" className="font-semibold text-flame underline">Forgot your password?</Link></p>
     <p className="mt-4 text-sm">New to Brasaland? <Link to="/register" className="font-semibold text-flame underline">Create an account</Link></p>
   </section>;
 }
@@ -151,5 +152,6 @@ export function ProfilePage() {
         <button className={buttonClass}>{busy ? "Saving…" : "Save profile"}</button></fieldset>
       {message && <InlineAlert tone={saved ? "success" : "error"}>{message}</InlineAlert>}
     </form>
+    <p className="mt-4"><Link to="/account/change-password" className="font-semibold text-flame underline">Change password</Link></p>
   </section>;
 }

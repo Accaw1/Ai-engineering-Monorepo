@@ -57,7 +57,9 @@ rotation invalidates all existing tokens.
 - `GET /users` is admin-only. `GET`, `PUT`, and `DELETE /users/{id}` are
   limited to the account owner or an admin. Only an admin can change `role`
   (`admin`, `manager`, or `user`) or `is_active`. Deleting an account also
-  deletes its profile.
+  deletes its profile. Self-service password changes, including admins changing
+  their own password, must use `/auth/change-password` instead of `PUT /users/{id}`.
+  Admins can still set another user's password.
 - `GET` and `PUT /profiles/me` access only the caller's profile. Passwords
   must contain 1–72 UTF-8 bytes without NUL and are stored as bcrypt hashes. Emails are
   normalized to lowercase and must be unique.
@@ -81,8 +83,66 @@ user/profile tables. Restrict filesystem access and back up the auth and
 supplier databases. TinyDB is not transactional across tables or processes:
 run one API worker and never run the admin command or seeder concurrently with
 the server. Token validation rechecks the account and role on every request.
-Deleting or disabling an account blocks its existing tokens; changing a
-password does not revoke them before expiry.
+Deleting or disabling an account blocks its existing tokens. Every password
+update rotates a private credential version, invalidating all existing access
+tokens and pending reset links. Legacy accounts are supported without a manual
+data migration; their old tokens also stop working after password rotation.
+
+## Password recovery and change (AUTH-03)
+
+- `POST /auth/forgot-password` accepts `{"email":"account@example.com"}`.
+  Valid requests always return 200 with the same generic confirmation for
+  registered, unknown, and inactive addresses. Sending happens in a background
+  task. Delivery/configuration failures are logged without addresses, keys or
+  tokens and do not disclose account existence in the response.
+- `POST /auth/reset-password` accepts `{"token":"…","new_password":"…"}`.
+  Invalid, expired, superseded or used tokens return 400. A successful reset
+  updates the bcrypt hash and invalidates the reset link and all sessions.
+- `POST /auth/change-password` requires bearer authentication and accepts
+  `{"current_password":"…","new_password":"…"}`. Wrong current passwords
+  return 400; success signs out every session, including the caller. Missing
+  or invalid authentication returns 401. Standard payload validation is 422.
+
+Reset JWTs have a distinct purpose and a random identifier. Only their SHA-256
+digest is stored on the user record. Signature, expiry, purpose, credential
+version and the stored digest are checked before one locked TinyDB update
+changes the password and consumes the token. Only the latest requested link
+works. Reset tokens cannot authenticate API calls. Keep the one-worker
+restriction: TinyDB locking does not coordinate separate processes.
+Changing an account's email also invalidates its pending reset link.
+
+### Resend configuration
+
+Set these variables in the API process environment or your secret manager:
+
+| Variable | Value |
+| --- | --- |
+| `RESEND_API_KEY` | Your Resend API key; required for real email delivery |
+| `RESEND_FROM_EMAIL` | Authorized sender; defaults to `Brasaland <onboarding@resend.dev>` for development |
+| `PASSWORD_RESET_URL` | Trusted frontend URL, such as `http://localhost:5173/reset-password` locally or your deployed HTTPS `/reset-password` URL; no query string, fragment or credentials |
+| `PASSWORD_RESET_EXPIRE_MINUTES` | Integer from 15 to 60; defaults to 30 |
+
+`JWT_SECRET_KEY` and `ACCESS_TOKEN_EXPIRE_MINUTES` remain required. No email
+SDK dependency is needed: the API uses Resend's HTTPS REST endpoint with a
+10-second timeout and no redirects. Both mobile-readable HTML and plain text
+contain the reset link. The frontend URL comes only from trusted configuration,
+never a request Host header.
+
+Do not hardcode keys, paste them into chat, or commit them. This checkout does
+not ignore `.env` files; use process environment variables rather than creating
+a secret file here. Sender restrictions apply: Resend's onboarding sender
+can send only to your Resend account email. To send to other recipients,
+[verify a domain and configure its sender](https://resend.com/docs/knowledge-base/403-error-resend-dev-domain).
+API acceptance is not a guarantee of inbox delivery; monitor provider delivery
+status and the API's error logs.
+
+For a live check, configure your key locally, register your permitted recipient,
+request a link at the backoffice `/forgot-password`, and open the email.
+Reset the password, confirm the old password and old sessions fail, and confirm
+reusing the link returns 400. Then test `/account/change-password` after login.
+Automated tests mock Resend; live delivery requires your configured account.
+Use HTTPS in production, redact reset-token query strings from frontend access
+logs, and add gateway abuse protection before public deployment.
 
 ## Talent pipeline API
 
@@ -101,8 +161,8 @@ remain in the former service and are not imported automatically.
 
 This is not yet a production deployment: use HTTPS and a trusted gateway with
 login/registration rate limiting, protect the local admin command and database,
-and establish backups and production persistence. The backoffice supplier
-page supports staff login; the incident page does not yet send tokens.
+and establish backups and production persistence. All backoffice protected
+requests use bearer authentication; the separate public website is unchanged.
 
 ## Run
 
@@ -124,6 +184,17 @@ the token into a client's bearer authorization header.
 ```sh
 uv run python -m unittest discover -s tests -v
 ```
+
+If `uv` is unavailable but the project's virtual environment is already
+installed, the Windows equivalent is:
+
+```powershell
+.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+```
+
+Auth tests cover generic recovery responses, Resend payloads, expiry,
+single-use/concurrent consumption, token-purpose isolation, credential-version
+revocation, current-password verification and legacy-account compatibility.
 
 Incident analysis results are held per user in process memory until the API restarts;
 supplier records persist in the TinyDB file.

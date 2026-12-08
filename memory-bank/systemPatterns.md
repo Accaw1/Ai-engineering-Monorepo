@@ -74,3 +74,11 @@ Defined in `packages/brasaland-operations/src/types/models.ts`, following `BRIEF
   profile. Tokens persist in localStorage and are validated through `/auth/me`.
   All staff routes stay manager/admin-only; ordinary users can manage their
   profile. The public website has no token checks or auth redirects.
+- Password recovery stays in the existing auth domain and backoffice, not a
+  separate service/app. `app/password_recovery.py` handles signed reset tokens
+  and Resend delivery; the auth store atomically consumes the stored token
+  digest while rotating the password hash and credential version.
+  Password hashes and reset digests are excluded from API responses.
+  User/profile responses exclude credential versions; signed JWTs carry the version.
+  Reset/change revoke all sessions; admin updates cannot bypass current-password
+  verification when administrators change their own password.

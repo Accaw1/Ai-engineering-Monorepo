@@ -1,6 +1,7 @@
 """Authentication, authorization, and isolated incident API tests."""
 
 import asyncio
+import io
 import json
 import os
 import subprocess
@@ -11,7 +12,8 @@ import unittest
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from unittest.mock import patch
-from urllib.parse import urlencode, urlsplit
+from urllib.error import URLError
+from urllib.parse import parse_qs, urlencode, urlsplit
 
 from jose import jwt
 
@@ -20,6 +22,7 @@ from app.auth_models import Role, UserCreate, UserUpdate
 from app.auth_security import create_access_token
 from app.domains.incidents.service import analysis_store
 from app.main import create_app
+from app.password_recovery import reset_minutes, reset_url, send_reset_email, token_digest
 
 SECRET = "test-key-not-for-production-123456789"
 
@@ -33,6 +36,8 @@ class AuthApiTests(unittest.TestCase):
             "BRASALAND_TALENT_DB": str(Path(self.temp.name) / "talent.json"),
             "JWT_SECRET_KEY": SECRET,
             "ACCESS_TOKEN_EXPIRE_MINUTES": "30",
+            "PASSWORD_RESET_URL": "http://localhost:5173/reset-password",
+            "PASSWORD_RESET_EXPIRE_MINUTES": "30",
         })
         self.env.start()
         self.app = create_app()
@@ -206,9 +211,14 @@ class AuthApiTests(unittest.TestCase):
         self.assertEqual(self.request("PUT", f"/users/{self.user.id}", {"role": "owner"}, self.admin_token)[0], 422)
         self.assertEqual(self.request("PUT", f"/users/{self.user.id}", {"email": None}, self.user_token)[0], 422)
         self.assertEqual(self.request("PUT", f"/users/{self.user.id}", {"email": "admin@example.com"}, self.user_token)[0], 409)
-        self.assertEqual(self.request("PUT", f"/users/{self.user.id}", {"password": "changed-password"}, self.user_token)[0], 200)
+        self.assertEqual(self.request("PUT", f"/users/{self.user.id}", {"password": "changed-password"}, self.user_token)[0], 400)
+        self.assertEqual(self.request("POST", "/auth/change-password", {
+            "current_password": "user-password", "new_password": "changed-password",
+        }, self.user_token)[0], 200)
         self.assertEqual(self.request("POST", "/auth/login", {"email": self.user.email, "password": "user-password"})[0], 401)
         self.assertEqual(self.request("POST", "/auth/login", {"email": self.user.email, "password": "changed-password"})[0], 200)
+        self.assertEqual(self.request("GET", "/auth/me", token=self.user_token)[0], 401)
+        self.user_token = create_access_token(self.user.id)
         self.assertEqual(self.request("PUT", f"/users/{self.user.id}", {"role": "manager"}, self.admin_token)[0], 200)
         self.assertEqual(self.request("GET", "/suppliers", token=self.user_token)[0], 200)
         self.assertEqual(self.request("DELETE", f"/users/{self.user.id}", token=self.admin_token)[0], 204)
@@ -266,6 +276,160 @@ class AuthApiTests(unittest.TestCase):
                 self.assertEqual((await login)[0], 200)
 
         asyncio.run(run_concurrently())
+
+    def reset_token(self) -> str:
+        with patch("app.password_recovery.send_reset_email") as send:
+            self.assertEqual(self.request("POST", "/auth/forgot-password", {"email": self.user.email})[0], 200)
+            link = send.call_args.args[1]
+        return parse_qs(urlsplit(link).query)["token"][0]
+
+    def test_forgot_password_confirmation_and_delivery_failure_are_not_enumeration_oracles(self) -> None:
+        with patch("app.password_recovery.send_reset_email") as send:
+            known = self.request("POST", "/auth/forgot-password", {"email": self.user.email})
+            unknown = self.request("POST", "/auth/forgot-password", {"email": "missing@example.com"})
+            auth_store.update_user(self.user.id, UserUpdate(is_active=False))
+            inactive = self.request("POST", "/auth/forgot-password", {"email": self.user.email})
+            self.assertEqual(known, unknown)
+            self.assertEqual(known, inactive)
+            self.assertEqual(known[0], 200)
+            send.assert_called_once()
+            self.assertEqual(send.call_args.args[0], self.user.email)
+            self.assertEqual(send.call_args.args[2], 30)
+            self.assertTrue(send.call_args.args[1].startswith("http://localhost:5173/reset-password?token="))
+        auth_store.update_user(self.user.id, UserUpdate(is_active=True))
+        with patch("app.password_recovery.send_reset_email", side_effect=URLError("offline")):
+            with self.assertLogs("app.password_recovery", level="ERROR") as logs:
+                self.assertEqual(self.request("POST", "/auth/forgot-password", {"email": self.user.email}), known)
+            self.assertNotIn(self.user.email, "".join(logs.output))
+
+    def test_reset_changes_password_once_revokes_sessions_and_keeps_secrets_private(self) -> None:
+        token = self.reset_token()
+        remaining = jwt.get_unverified_claims(token)["exp"] - datetime.now(timezone.utc).timestamp()
+        self.assertGreater(remaining, 29 * 60)
+        self.assertLessEqual(remaining, 30 * 60)
+        stored = Path(os.environ["BRASALAND_AUTH_DB"]).read_text(encoding="utf-8")
+        self.assertNotIn(token, stored)
+        self.assertIn(token_digest(token), stored)
+        self.app = create_app()
+        self.assertEqual(self.request("GET", "/auth/me", token=token)[0], 401)
+        self.assertEqual(self.request("POST", "/auth/reset-password", {
+            "token": token, "new_password": "reset-password",
+        })[0], 200)
+        self.assertEqual(self.request("POST", "/auth/reset-password", {
+            "token": token, "new_password": "reused-password",
+        })[0], 400)
+        self.assertEqual(self.request("GET", "/auth/me", token=self.user_token)[0], 401)
+        self.assertEqual(self.request("POST", "/auth/login", {"email": self.user.email, "password": "user-password"})[0], 401)
+        status, login = self.request("POST", "/auth/login", {"email": self.user.email, "password": "reset-password"})
+        self.assertEqual(status, 200)
+        status, me = self.request("GET", "/auth/me", token=login["access_token"])
+        self.assertEqual(status, 200)
+        self.assertTrue({"password_version", "reset_token_hash", "hashed_password"}.isdisjoint(me))
+        self.assertIsNone(auth_store.get_user(self.user.id).reset_token_hash)
+
+    def test_reset_rejects_expired_tampered_wrong_purpose_and_invalid_tokens(self) -> None:
+        original = self.reset_token()
+        claims = jwt.get_unverified_claims(original)
+        expired = jwt.encode({**claims, "exp": datetime.now(timezone.utc) - timedelta(minutes=1)}, SECRET, algorithm="HS256")
+        wrong_secret = jwt.encode(claims, "different-test-secret", algorithm="HS256")
+        wrong_version = jwt.encode({**claims, "version": "old-version"}, SECRET, algorithm="HS256")
+        missing_jti = jwt.encode({key: value for key, value in claims.items() if key != "jti"}, SECRET, algorithm="HS256")
+        missing_exp = jwt.encode({key: value for key, value in claims.items() if key != "exp"}, SECRET, algorithm="HS256")
+        for token in ("", "malformed", expired, wrong_secret, wrong_version, missing_jti, missing_exp, self.user_token):
+            with self.subTest(case=token[:10]):
+                auth_store.store_reset_token(self.user, token_digest(token))
+                self.assertEqual(self.request("POST", "/auth/reset-password", {
+                    "token": token, "new_password": "should-not-change",
+                })[0], 400)
+        first = self.reset_token()
+        second = self.reset_token()
+        self.assertNotEqual(first, second)
+        self.assertEqual(self.request("POST", "/auth/reset-password", {"token": first, "new_password": "x"})[0], 400)
+        auth_store.update_user(self.user.id, UserUpdate(is_active=False))
+        self.assertEqual(self.request("POST", "/auth/reset-password", {"token": second, "new_password": "x"})[0], 400)
+
+    def test_simultaneous_reset_submissions_have_only_one_winner(self) -> None:
+        token = self.reset_token()
+
+        async def submit_twice():
+            return await asyncio.gather(*[
+                self.async_request("POST", "/auth/reset-password", {"token": token, "new_password": "changed"})
+                for _ in range(2)
+            ])
+
+        self.assertEqual(sorted(status for status, _ in asyncio.run(submit_twice())), [200, 400])
+
+    def test_change_password_verifies_current_password_and_invalidates_pending_resets(self) -> None:
+        reset = self.reset_token()
+        data = {"current_password": "wrong", "new_password": "new-password"}
+        self.assertEqual(self.request("POST", "/auth/change-password", data)[0], 401)
+        self.assertEqual(self.request("POST", "/auth/change-password", data, self.user_token)[0], 400)
+        self.assertEqual(self.request("GET", "/auth/me", token=self.user_token)[0], 200)
+        self.assertEqual(self.request("POST", "/auth/change-password", {
+            "current_password": "user-password", "new_password": "new-password",
+        }, self.user_token)[0], 200)
+        self.assertEqual(self.request("GET", "/auth/me", token=self.user_token)[0], 401)
+        self.assertEqual(self.request("POST", "/auth/reset-password", {"token": reset, "new_password": "x"})[0], 400)
+        self.assertEqual(self.request("POST", "/auth/login", {"email": self.user.email, "password": "new-password"})[0], 200)
+        self.assertEqual(self.request("PUT", f"/users/{self.admin.id}", {"password": "x"}, self.admin_token)[0], 400)
+        current_token = create_access_token(self.user.id)
+        self.assertEqual(self.request("PUT", f"/users/{self.user.id}", {"password": "admin-set"}, self.admin_token)[0], 200)
+        self.assertEqual(self.request("GET", "/auth/me", token=current_token)[0], 401)
+
+    def test_password_payload_errors_do_not_echo_passwords_or_tokens(self) -> None:
+        token = self.reset_token()
+        status, body = self.request("POST", "/auth/reset-password", {"token": token, "new_password": "x" * 73})
+        self.assertEqual(status, 422)
+        self.assertNotIn(token, json.dumps(body))
+        self.assertNotIn("x" * 73, json.dumps(body))
+        self.assertEqual(self.request("POST", "/auth/reset-password", {"token": token, "new_password": "valid"})[0], 200)
+
+    def test_resend_request_and_trusted_reset_configuration(self) -> None:
+        with patch.dict(os.environ, {"RESEND_API_KEY": "test-provider-key"}):
+            with patch("app.password_recovery.build_opener") as opener:
+                opener.return_value.open.return_value.__enter__.return_value = io.BytesIO(b'{"id":"test-email"}')
+                send_reset_email(self.user.email, "https://backoffice.example.test/reset-password?token=sample", 30)
+                request = opener.return_value.open.call_args.args[0]
+                self.assertEqual(request.full_url, "https://api.resend.com/emails")
+                self.assertEqual(request.get_method(), "POST")
+                self.assertEqual(request.get_header("Authorization"), "Bearer test-provider-key")
+                self.assertEqual(opener.return_value.open.call_args.kwargs["timeout"], 10)
+                payload = json.loads(request.data)
+                self.assertEqual(payload["to"], [self.user.email])
+                self.assertIn("token=sample", payload["text"])
+                self.assertIn('name="viewport"', payload["html"])
+        for value in ("http://untrusted.example/reset-password", "https://example.test/other", "https://example.test/reset-password?token=injected", ""):
+            with self.subTest(url=value), patch.dict(os.environ, {"PASSWORD_RESET_URL": value}):
+                with self.assertRaises((RuntimeError, ValueError)):
+                    reset_url()
+        for value in ("14", "61", "bad"):
+            with self.subTest(minutes=value), patch.dict(os.environ, {"PASSWORD_RESET_EXPIRE_MINUTES": value}):
+                with self.assertRaises(RuntimeError):
+                    reset_minutes()
+
+    def test_legacy_accounts_and_tokens_are_revoked_after_password_rotation(self) -> None:
+        with auth_store.open_database() as db:
+            from tinydb import Query
+            db.table("users").update(lambda item: item.pop("password_version", None), Query().id == self.user.id)
+        legacy = jwt.encode({
+            "sub": self.user.id, "exp": datetime.now(timezone.utc) + timedelta(minutes=5),
+        }, SECRET, algorithm="HS256")
+        self.assertEqual(self.request("GET", "/auth/me", token=legacy)[0], 200)
+        token = self.reset_token()
+        self.assertEqual(self.request("POST", "/auth/reset-password", {"token": token, "new_password": "updated"})[0], 200)
+        self.assertEqual(self.request("GET", "/auth/me", token=legacy)[0], 401)
+
+    def test_password_rotation_during_login_cannot_issue_a_usable_new_session(self) -> None:
+        def verify_then_rotate(*_args):
+            auth_store.update_user(self.user.id, UserUpdate(password="rotated-during-login"))
+            return True
+
+        with patch("app.domains.auth.bcrypt.verify", side_effect=verify_then_rotate):
+            status, login = self.request("POST", "/auth/login", {
+                "email": self.user.email, "password": "user-password",
+            })
+        self.assertEqual(status, 200)
+        self.assertEqual(self.request("GET", "/auth/me", token=login["access_token"])[0], 401)
 
     def test_admin_command_and_configuration(self) -> None:
         result = subprocess.run(

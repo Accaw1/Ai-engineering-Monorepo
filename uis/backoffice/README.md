@@ -2,11 +2,12 @@
 
 Internal Brasaland React/TypeScript application served by Vite. Incidents,
 suppliers, talent, and account management share a responsive navbar, React
-Router, and one persistent JWT session. AUTH-02 is integrated into the existing
-Vite/React app rather than introducing a separate Next.js authentication app.
+Router, and one persistent JWT session. Authentication and password recovery
+are integrated into the existing Vite/React app rather than a separate app.
 
 Routes are `/` (incidents), `/suppliers`, `/talent`, `/candidates/...`,
-`/login`, `/register`, and `/account/profile`. The existing `index.html`,
+`/login`, `/register`, `/account/profile`, `/forgot-password`,
+`/reset-password`, and `/account/change-password`. The existing `index.html`,
 `suppliers.html`, `talent.html`, and old root hash links still work.
 Navigation within the app does not reload the document or clear the session.
 
@@ -36,6 +37,29 @@ The public website is separate and remains fully public, with no auth guard.
 Role checks in the frontend are navigation aids; the API enforces authorization.
 Use HTTPS and protect against script injection: `localStorage` tokens are
 accessible to JavaScript on the frontend origin.
+
+## Password recovery and change
+
+- The sign-in page links to `/forgot-password`. Its email form calls
+  `POST /auth/forgot-password`, shows the same generic confirmation regardless
+  of account existence, and disables further submissions. Network/API failures
+  are also reported explicitly without revealing registration status.
+- `/reset-password?token=…` reads the emailed token from the query string,
+  checks matching new-password fields, and posts it to `/auth/reset-password`.
+  Missing, invalid, expired or reused links show an error and a link to request
+  another. Success clears the local session and returns to `/login` with a
+  confirmation.
+- Profile links to guarded `/account/change-password`, with current password,
+  new password and confirmation. Mismatches do not call the API. Wrong current
+  passwords leave the session usable; success signs out all sessions and
+  redirects to login with feedback.
+
+Passwords and reset tokens are never written to browser storage. The HTML
+entry points use `no-referrer` so reset-link query strings are not sent as
+referrers. Configure the API's trusted frontend reset URL and
+[Resend environment variables](../../services/api/README.md#resend-configuration).
+An API key must be configured locally before a real email/inbox check; automated
+delivery tests use a mocked provider, not a production fallback.
 
 ## Incident analysis
 
@@ -117,5 +141,6 @@ npm run build
 The build includes TypeScript checking. Tests cover registration payloads and
 field errors, persistent sessions, fresh bearer headers, profile requests,
 401/403 behavior, stale-session races, cancellation, supplier requests,
-multipart incident upload, and authenticated CSV downloads/errors.
-No backend changes are required.
+multipart incident upload, authenticated CSV downloads/errors, public reset
+payloads, and authenticated password changes. Password recovery requires the
+AUTH-03 API endpoints and Resend configuration.

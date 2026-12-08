@@ -11,7 +11,7 @@ interface AuthContextValue {
   state: SessionState;
   notice: string;
   signIn: (email: string, password: string) => Promise<AuthUser>;
-  signOut: () => void;
+  signOut: (message?: string) => void;
   restore: () => Promise<void>;
   setUser: (user: AuthUser) => void;
 }
@@ -72,12 +72,12 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return user;
   }
 
-  function signOut() {
+  function signOut(message = "Signed out.") {
     try {
       staffClient.signOut();
       revision.current += 1;
       setState({ status: "ready", user: null });
-      setNotice("Signed out.");
+      setNotice(message);
     } catch (error) {
       setState({ status: "error", user: null, error: errorMessage(error) });
     }

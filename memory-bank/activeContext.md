@@ -6,9 +6,28 @@ Last updated: 2026-12-08
 
 ## Current focus
 
-**AUTH-02 frontend authentication** (branch `feature/auth-frontend`):
+**AUTH-03 password recovery and change** (branch `feature/password-reset`):
 
-- React migration and shared navigation were merged in PR #11.
+- React migration was merged in PR #11; AUTH-02 was merged in PR #12.
+- The developer chose Resend and approved invalidating all sessions on
+  password reset/change, with current-password verification for self-service
+  updates. Administrators retain management of other accounts.
+- The existing API now provides `/auth/forgot-password`, `/auth/reset-password`
+  and protected `/auth/change-password`. Reset links are signed, expire after
+  30 minutes by default (configurable from 15 to 60), and have a single-use
+  SHA-256 digest stored in the user's TinyDB record.
+- Every password update rotates a private credential version, invalidating
+  all existing access tokens and outstanding reset links. Legacy accounts
+  remain readable without a manual migration.
+- The backoffice includes `/forgot-password`, `/reset-password?token=…` and
+  guarded `/account/change-password`, with matching-password checks, clear
+  errors and login confirmations that survive the logout guard redirect.
+- Resend delivery uses the standard-library HTTPS client, with no new package.
+  The developer will configure the key locally; live inbox delivery is not yet
+  verified. Isolated API/browser tests captured provider requests instead.
+- Configure `RESEND_API_KEY`, `PASSWORD_RESET_URL` and an authorized sender.
+  The onboarding sender can reach only the Resend account email. Do not
+  create a secret `.env` file in this checkout; it is not ignored.
 - The developer approved retaining Vite/React for the Next.js-oriented AUTH-02
   exercise, clean BrowserRouter routes, and profile-only access for ordinary
   users. Staff tools remain manager/admin-only; no new dependencies are needed.
@@ -31,7 +50,7 @@ Last updated: 2026-12-08
 - The public website now uses React and React Router, retaining its HTML entry
   URLs, home-section links, styling, and local-only forms. Existing validators
   are reused; no backend or financial rules changed.
-- AUTH-02 leaves the public website unchanged and entirely public.
+- AUTH-03 leaves the public website unchanged and entirely public.
 - Memory-bank reorganization remains outside this migration. TinyDB is not
   production-ready; external candidate data is unchanged.
 
@@ -61,7 +80,7 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 
 ## Next immediate step
 
-Review AUTH-02, configure the backoffice host's SPA fallback for clean direct
-links, and address production persistence/deployment protections before
+Configure Resend locally and verify real inbox delivery, then review AUTH-03.
+Configure SPA fallback and production persistence/deployment protections before
 processing real customer data. Handle memory-bank reorganization and
 development dependency advisories separately.
