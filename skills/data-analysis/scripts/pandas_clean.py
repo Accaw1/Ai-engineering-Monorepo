@@ -2,29 +2,33 @@
 Safe snippet for basic pandas cleaning. Copy and adapt for your dataset.
 Run: python pandas_clean.py  (ensure pandas is installed)
 """
-import pandas as pd
+import sys
 
-# Load (adjust path and kwargs as needed)
-df = pd.read_csv("data.csv")  # or read_json, read_excel
-print("df_shape", df.shape)
-print("df_dtypes", df.dtypes)
 
-# Drop fully null columns
-df = df.dropna(axis=1, how="all")
-print("df_shape_after_drop_all_null_cols", df.shape)
+def main() -> int:
+    try:
+        import pandas as pd
+    except ModuleNotFoundError as exc:
+        if exc.name != "pandas":
+            raise
+        print("Error: pandas is required. Install it in your Python environment and try again.", file=sys.stderr)
+        return 1
 
-# Fill or drop nulls in key columns (customise columns)
-# df = df.dropna(subset=["required_col"])
-# df["optional_col"] = df["optional_col"].fillna(0)
+    try:
+        df = pd.read_csv("data.csv")
+    except (OSError, UnicodeError, pd.errors.EmptyDataError, pd.errors.ParserError):
+        print("Error: Could not read data.csv. Check that it is a valid, non-empty UTF-8 CSV and try again.", file=sys.stderr)
+        return 1
 
-# Normalise column names (optional)
-df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
-print("df_columns", list(df.columns))
+    print("df_shape", df.shape)
+    df = df.dropna(axis=1, how="all")
+    print("df_shape_after_drop_all_null_cols", df.shape)
+    df.columns = df.columns.str.strip().str.lower().str.replace(" ", "_")
+    before = len(df)
+    df = df.drop_duplicates()
+    print("rows_dropped_duplicates", before - len(df))
+    return 0
 
-# Deduplicate (optional)
-before = len(df)
-df = df.drop_duplicates()
-print("rows_dropped_duplicates", before - len(df))
 
-# Sample output
-print("df_head", df.head())
+if __name__ == "__main__":
+    raise SystemExit(main())

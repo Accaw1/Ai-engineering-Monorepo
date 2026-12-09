@@ -164,7 +164,7 @@ def analyze_incidents(source: TextIO, source_file: str = "") -> dict:
     except UnicodeError as exc:
         raise CSVFormatError("The CSV must use UTF-8 encoding.") from exc
     except csv.Error as exc:
-        raise CSVFormatError(f"The CSV could not be parsed: {exc}") from exc
+        raise CSVFormatError("The CSV could not be parsed. Check its format and try again.") from exc
 
     if total_records == 0:
         raise CSVFormatError("The CSV contains no incident records.")

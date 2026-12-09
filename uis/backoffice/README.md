@@ -32,6 +32,9 @@ Navigation within the app does not reload the document or clear the session.
 - Sign-out removes the token, cancels pending requests, and returns to `/login`.
   Reloads restore valid sessions; other tabs synchronize session changes.
   Network or storage failures are explicit and offer retry/clear-session actions.
+- Supplier loading failures offer retry; request and response errors are shown
+  without raw server, parsing, or network details. If a view cannot render,
+  the app offers a reload or a return home.
 
 The public website is separate and remains fully public, with no auth guard.
 Role checks in the frontend are navigation aids; the API enforces authorization.

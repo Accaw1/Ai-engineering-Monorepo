@@ -22,6 +22,28 @@ function json(body, status = 200) {
   });
 }
 
+test("unexpected API failures and invalid JSON do not expose technical details", async () => {
+  let response = json({ detail: "database password: secret" }, 500);
+  const client = createClient("http://localhost:8000", () => {}, async () => response);
+  await assert.rejects(client.forgotPassword("user@example.test"), (error) => {
+    assert.doesNotMatch(error.message, /secret|500|database/i);
+    return true;
+  });
+  response = new Response("{private", { headers: { "Content-Type": "application/json" } });
+  await assert.rejects(client.forgotPassword("user@example.test"), (error) => {
+    assert.doesNotMatch(error.message, /private|JSON|unexpected token/i);
+    return true;
+  });
+});
+
+test("malformed validation responses cannot leak or crash field error handling", () => {
+  const error = new ApiResponseError(422, {
+    detail: [{ loc: ["body", "email"], msg: "secret value" }, { msg: "secret" }, null],
+  });
+  assert.doesNotMatch(error.message, /secret/);
+  assert.doesNotMatch(JSON.stringify(fieldErrorsFrom(error, ["email"])), /secret/);
+});
+
 test("staff login authorizes list, register, rate and status requests", async () => {
   const calls = [];
   const client = createClient("http://localhost:8000", () => {}, async (url, options) => {

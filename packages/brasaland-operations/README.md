@@ -38,6 +38,8 @@ npm run web         # build the test page and serve it on port 3000
 `npm run web` compiles `src/web/app.ts` and the utils to `dist/` and then serves the package folder. Open **http://localhost:3000/src/index.html** (in Codespaces, open the forwarded port 3000 and add `/src/index.html`).
 
 The page has controls for every function: filters, sorting, linear and binary search, financial metrics, performance ranking, reports, and a JSON editor for trying validations with valid or invalid entities. A toggle switches between the full 14-restaurant chain (default) and the Milestone 2 briefing sample. Tailwind loads from its CDN, so the page needs internet access.
+Input and unexpected action errors show a safe message and instructions to
+correct the input and try again, rather than raw exception details.
 
 ## Implementation notes
 

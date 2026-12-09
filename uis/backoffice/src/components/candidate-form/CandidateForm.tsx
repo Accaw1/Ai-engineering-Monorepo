@@ -88,6 +88,7 @@ export function CandidateForm(props: Props) {
       }
       setSubmitError(`Couldn't save: ${errorMessage(err)}`);
       notify("error", "The candidate could not be saved. Review the form and try again.");
+    } finally {
       setSubmitting(false);
     }
   }

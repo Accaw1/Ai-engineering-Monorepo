@@ -4,3 +4,7 @@ Esta carpeta contiene las **skills de agentes** (capacidades reusables) que ayud
 
 - **Propósito principal**: estandarizar cómo los agentes de IA asisten al equipo en los distintos hitos del proyecto transversal.
 - **Recomendación**: documenta cada skill que añadas (cuándo usarla, inputs/outputs esperados, ejemplos) y mantén una estructura clara por subcarpetas para facilitar su descubrimiento.
+
+El [limpiador `data-analysis`](./data-analysis/scripts/pandas_clean.py) existente
+lee `data.csv` con pandas, informa errores de archivo/CSV en stderr con un código
+de salida distinto de cero y muestra conteos agregados, no filas de ejemplo.

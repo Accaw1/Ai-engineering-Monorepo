@@ -597,7 +597,17 @@ function runAction(button: HTMLElement): void {
       renderOutputs(output, outputs);
     }
   } catch (error) {
-    renderOutputs(output, [{ kind: "error", message: error instanceof Error ? error.message : String(error) }]);
+    const inputMessages = new Set([
+      "Enter a valid number",
+      "Pick both a start and an end date",
+      "Pick a date",
+      "The JSON is not valid — check commas and quotes",
+      "Paste a JSON object",
+    ]);
+    const message = error instanceof Error && inputMessages.has(error.message)
+      ? `${error.message}. Please correct the input and try again.`
+      : "We couldn't complete this action. Check the input and try again.";
+    renderOutputs(output, [{ kind: "error", message }]);
   }
 }
 

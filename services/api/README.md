@@ -2,6 +2,12 @@
 
 The centralized FastAPI service for Brasaland Digital.
 
+Unexpected request failures return a structured, generic JSON error with status
+500. Validation responses omit submitted values and unknown field names.
+Logs identify the exception class without exception text or request data.
+The local admin and supplier seeding commands report storage failures on stderr
+and exit non-zero without exposing database paths or account data.
+
 ## Incident analysis
 
 `POST /api/incidents/analyze` accepts a UTF-8 CSV under the multipart field

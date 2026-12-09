@@ -26,8 +26,7 @@ export function ForgotPasswordPage() {
       setSubmitted(true);
     } catch (failure) {
       if (!isAbort(failure)) {
-        setSubmitted(true);
-        setError(`We couldn't confirm your request: ${errorMessage(failure)} Please try again later.`);
+        setError(`We couldn't confirm your request. ${errorMessage(failure)}`);
       }
     } finally { setBusy(false); }
   }

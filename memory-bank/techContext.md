@@ -1,6 +1,6 @@
 # Tech Context — Stack, Decisions and Constraints
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 > Technical context. Where code goes is defined in [`systemPatterns.md`](./systemPatterns.md). Business context is in [`projectbrief.md`](./projectbrief.md).
 
@@ -46,6 +46,11 @@ Last updated: 2026-12-08
 
 ## Technical constraints
 
+- **Error handling:** unexpected API request failures return a generic JSON
+  500 and log only the exception class. Validation errors omit submitted values
+  and unknown field names. Backoffice request errors are sanitized; both React
+  apps provide render-failure recovery. CLI storage, CSV and export failures
+  report to stderr and exit non-zero without exposing file or record contents.
 - **Node 22+** for every JS/TS project. **TypeScript strict**. ES modules (`"type": "module"`).
 - **Pure functions, no mutation** in domain logic: sorts copy before sorting, and nothing reads global state.
 - **Rounding:** financial results are rounded to **2 decimals** at the end of a calculation, not at each step.

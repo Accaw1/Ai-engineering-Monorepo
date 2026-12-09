@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { Component, useEffect, type ReactNode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter, Link, Navigate, Outlet, Route, Routes, useLocation, useParams } from "react-router-dom";
 import { LoginPage, ProfilePage, RegisterPage } from "@/components/AccountViews";
@@ -18,6 +18,28 @@ import { ACTIVE_SEARCH } from "@/lib/company";
 import { isStaff } from "@/services/staff-session";
 import "./globals.css";
 import "../styles.css";
+
+class RenderBoundary extends Component<{ children: ReactNode }, { failed: boolean }> {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (this.state.failed) {
+      return <main className="mx-auto max-w-xl p-8" role="alert">
+        <h1 className="font-display text-3xl">We couldn't display this page</h1>
+        <p className="mt-4">Please try again, or return to the backoffice home page.</p>
+        <div className="mt-4 flex gap-4">
+          <button type="button" className="secondary-button" onClick={() => window.location.reload()}>Try again</button>
+          <a className="underline" href="/">Back to home</a>
+        </div>
+      </main>;
+    }
+    return this.props.children;
+  }
+}
 
 function CandidateRoute({ edit }: { edit: boolean }) {
   const { id } = useParams();
@@ -95,12 +117,14 @@ function BackofficeApp() {
 
 const root = document.getElementById("root");
 if (!root) throw new Error("Backoffice app root is missing.");
-const reactRoot = createRoot(root);
+const reactRoot = createRoot(root, {
+  onCaughtError: () => console.error("The backoffice could not display a page."),
+});
 const legacyEntries: Record<string, string> = { "/index.html": "/", "/suppliers.html": "/suppliers", "/talent.html": "/talent" };
 const hashPath = window.location.hash.slice(1);
 if (window.location.pathname in legacyEntries || (window.location.pathname === "/" && hashPath.startsWith("/"))) {
   const path = /^\/(?!\/)/.test(hashPath) ? hashPath : legacyEntries[window.location.pathname] || "/";
   window.history.replaceState(null, "", window.location.origin + path + window.location.search);
 }
-reactRoot.render(<BrowserRouter><AuthProvider><BackofficeApp /></AuthProvider></BrowserRouter>);
+reactRoot.render(<RenderBoundary><BrowserRouter><AuthProvider><BackofficeApp /></AuthProvider></BrowserRouter></RenderBoundary>);
 if (import.meta.hot) import.meta.hot.dispose(() => reactRoot.unmount());

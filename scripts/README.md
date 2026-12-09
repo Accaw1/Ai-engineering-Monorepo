@@ -17,3 +17,5 @@ python scripts/analyze.py scripts/incidents-brasaland.csv
 
 The script prints record, category, status, validation, and satisfaction
 metrics. Confirm the interactive CSV prompt with `y` to create `results.csv`.
+Unreadable input, invalid CSV, or a failed export is reported on stderr with
+a non-zero exit status. Missing interactive input skips export with a notice.
