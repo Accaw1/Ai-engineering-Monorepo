@@ -17,3 +17,6 @@ python scripts/analyze.py scripts/incidents-brasaland.csv
 El script muestra métricas de registros, categorías, estados, validación y
 satisfacción. Confirma con `y` la pregunta interactiva para crear
 `results.csv`.
+La entrada ilegible, el CSV inválido o un fallo de exportación se informan en
+stderr con un código de salida distinto de cero. Si no hay entrada interactiva,
+se omite la exportación y se muestra un aviso.

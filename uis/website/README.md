@@ -32,6 +32,7 @@ city and favorite location; dialing codes and dietary choices remain
 country-aware and mutually consistent. Clear form resets values and errors.
 Neither form sends or stores submitted details or promises a confirmation email.
 Online ordering is not available yet. The bundled hero photograph is an illustrative image sourced from Unsplash; it does not depict a verified Brasaland restaurant.
+Unexpected rendering failures offer a reload or a return to the home page.
 
 Use Node 22.12+. The test command runs the existing country, contact, and
 signup validation tests; the build compiles all three React entry pages.

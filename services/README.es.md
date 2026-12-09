@@ -23,3 +23,5 @@ Cada subcarpeta dentro de `services/` debe corresponder a **un servicio concreto
   de recuperación con Resend, enlaces de un solo uso con vencimiento, cambios
   de contraseña verificados y revocación de sesiones. Configura la clave del
   proveedor en las variables de entorno.
+- [`api/`](./api/README.md) devuelve errores estructurados y saneados, e
+  informa fallos de administración y carga inicial sin exponer datos del almacenamiento.

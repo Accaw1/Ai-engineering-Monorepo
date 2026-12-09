@@ -1,10 +1,30 @@
-import { useEffect } from 'react';
+import { Component, useEffect } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter, Link, NavLink, Route, Routes, useLocation } from 'react-router-dom';
 import { Home } from './Home.jsx';
 import { Application } from './Application.jsx';
 import { Contact } from './Contact.jsx';
 import './styles.css';
+
+class RenderBoundary extends Component {
+  state = { failed: false };
+
+  static getDerivedStateFromError() {
+    return { failed: true };
+  }
+
+  render() {
+    if (this.state.failed) {
+      return <main className="mx-auto max-w-7xl p-8" role="alert">
+        <h1>We couldn't display this page</h1>
+        <p>Please try again, or return to the home page.</p>
+        <button type="button" onClick={() => window.location.reload()}>Try again</button>{' '}
+        <a href="/">Back to home</a>
+      </main>;
+    }
+    return this.props.children;
+  }
+}
 
 function Website() {
   const { pathname, hash } = useLocation();
@@ -53,6 +73,8 @@ function Website() {
 
 const root = document.getElementById('root');
 if (!root) throw new Error('Website root is missing.');
-const reactRoot = createRoot(root);
-reactRoot.render(<BrowserRouter><Website /></BrowserRouter>);
+const reactRoot = createRoot(root, {
+  onCaughtError: () => console.error('The website could not display a page.'),
+});
+reactRoot.render(<RenderBoundary><BrowserRouter><Website /></BrowserRouter></RenderBoundary>);
 if (import.meta.hot) import.meta.hot.dispose(() => reactRoot.unmount());

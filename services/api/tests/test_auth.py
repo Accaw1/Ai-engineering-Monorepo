@@ -132,6 +132,26 @@ class AuthApiTests(unittest.TestCase):
         self.assertEqual(status, 200)
         self.assertEqual(form_token["token_type"], "bearer")
 
+    def test_unexpected_error_is_structured_and_redacted(self) -> None:
+        def fail():
+            raise OSError("private database path and secret")
+
+        self.app.add_api_route("/test-failure", fail, methods=["GET"])
+        with self.assertLogs("app.main", level="ERROR") as logs:
+            status, body = self.request("GET", "/test-failure")
+        self.assertEqual(status, 500)
+        self.assertIn("detail", body)
+        self.assertNotIn("secret", json.dumps(body))
+        self.assertNotIn("private", " ".join(logs.output))
+
+    def test_unknown_input_field_is_not_reflected_in_validation_errors(self) -> None:
+        status, body = self.request("POST", "/users", {
+            "email": "new@example.com", "password": "valid-password",
+            "private-secret-field": "private-secret-value",
+        })
+        self.assertEqual(status, 422)
+        self.assertNotIn("private-secret", json.dumps(body))
+
     def test_talent_requires_staff_and_persists_candidate_workflow(self) -> None:
         path = "/talent/records"
         candidate = {
@@ -437,6 +457,7 @@ class AuthApiTests(unittest.TestCase):
             capture_output=True, text=True, check=True,
         )
         self.assertIn("Administrator role granted", result.stdout)
+        self.assertNotIn(self.user.email, result.stdout)
         self.assertEqual(auth_store.get_user(self.user.id).role, Role.ADMIN)
         self.assertNotEqual(subprocess.run(
             [sys.executable, "-m", "app.admin", "missing@example.com"],
@@ -450,6 +471,20 @@ class AuthApiTests(unittest.TestCase):
                         async with app.router.lifespan_context(app):
                             pass
                     asyncio.run(start())
+
+    def test_admin_and_seed_report_corrupt_database_without_details(self) -> None:
+        corrupt = Path(self.temp.name) / "corrupt.json"
+        corrupt.write_text('{"private-secret":', encoding="utf-8")
+        for module, variable, args in (
+            ("app.admin", "BRASALAND_AUTH_DB", [self.user.email]),
+            ("app.seed", "BRASALAND_SUPPLIERS_DB", []),
+        ):
+            with self.subTest(module=module), patch.dict(os.environ, {variable: str(corrupt)}):
+                result = subprocess.run([sys.executable, "-m", module, *args], capture_output=True, text=True)
+            self.assertNotEqual(result.returncode, 0)
+            self.assertIn("database", result.stderr)
+            self.assertNotIn("private-secret", result.stderr)
+            self.assertNotIn("Traceback", result.stderr)
 
 
 if __name__ == "__main__":

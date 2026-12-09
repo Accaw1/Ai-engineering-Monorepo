@@ -3,8 +3,14 @@
 from __future__ import annotations
 
 import io
+import importlib.util
+import contextlib
+import argparse
+import sys
+import types
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 from app.domains.incidents.analysis import (
     CSVFormatError,
@@ -114,6 +120,38 @@ class IncidentAnalysisTests(unittest.TestCase):
         self.assertIn("invalid_records,4,", exported)
         self.assertIn("category.CUSTOMER_COMPLAINT,29,30.2", exported)
         self.assertIn("satisfaction.average_score,3.46,", exported)
+
+    def test_script_reports_export_write_failure_without_traceback(self) -> None:
+        script = FIXTURE.parent / "analyze.py"
+        spec = importlib.util.spec_from_file_location("incident_cli", script)
+        self.assertIsNotNone(spec)
+        module = importlib.util.module_from_spec(spec)
+        with patch.object(sys, "dont_write_bytecode", True):
+            spec.loader.exec_module(module)
+        errors = io.StringIO()
+        with patch.object(module, "parse_args", return_value=argparse.Namespace(csv_path=FIXTURE)), \
+                patch.object(module, "print_summary"), patch("builtins.input", return_value="y"), \
+                patch.object(Path, "write_text", side_effect=OSError("private path")), \
+                contextlib.redirect_stderr(errors):
+            self.assertEqual(module.main(), 1)
+        self.assertIn("Could not write", errors.getvalue())
+        self.assertNotIn("private path", errors.getvalue())
+
+    def test_data_cleaner_reports_csv_parser_failure_without_input_details(self) -> None:
+        script = FIXTURE.parents[1] / "skills" / "data-analysis" / "scripts" / "pandas_clean.py"
+        spec = importlib.util.spec_from_file_location("pandas_clean", script)
+        self.assertIsNotNone(spec)
+        module = importlib.util.module_from_spec(spec)
+        with patch.object(sys, "dont_write_bytecode", True):
+            spec.loader.exec_module(module)
+        pandas = types.ModuleType("pandas")
+        pandas.errors = types.SimpleNamespace(EmptyDataError=ValueError, ParserError=RuntimeError)
+        pandas.read_csv = lambda _: (_ for _ in ()).throw(RuntimeError("private CSV content"))
+        errors = io.StringIO()
+        with patch.dict(sys.modules, {"pandas": pandas}), contextlib.redirect_stderr(errors):
+            self.assertEqual(module.main(), 1)
+        self.assertIn("valid, non-empty UTF-8 CSV", errors.getvalue())
+        self.assertNotIn("private", errors.getvalue())
 
 
 if __name__ == "__main__":

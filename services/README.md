@@ -24,3 +24,5 @@ Each subfolder inside `services/` must correspond to **one specific service** (f
 - [`api/`](./api/README.md#password-recovery-and-change-auth-03) provides
   Resend password-reset emails, single-use expiring links, verified password
   changes and session revocation. Configure the provider key in the environment.
+- [`api/`](./api/README.md) returns sanitized structured errors and reports
+  local admin and seeding failures without exposing storage details.

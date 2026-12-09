@@ -26,6 +26,9 @@ La recuperación de contraseñas se integra mediante `/forgot-password`,
 enlaces de `/reset-password` por correo y la ruta protegida
 `/account/change-password`. Los cambios de contraseña exitosos cierran todas
 las sesiones; la API utiliza Resend para los correos de recuperación.
+Ambas aplicaciones React ofrecen recuperación ante errores inesperados de
+visualización. El backoffice también muestra errores seguros y permite
+reintentar la carga de proveedores.
 El **Talent Pipeline Tracker** forma parte del [`backoffice`](./backoffice/README.md#talent-pipeline)
 y gestiona las candidaturas de People & Culture mediante la API protegida de Brasaland.
 

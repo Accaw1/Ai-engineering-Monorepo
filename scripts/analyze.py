@@ -83,7 +83,10 @@ def main() -> int:
     try:
         with args.csv_path.open("r", encoding="utf-8-sig", newline="") as source:
             summary = analyze_incidents(source, source_file=args.csv_path.name)
-    except (OSError, CSVFormatError) as exc:
+    except OSError:
+        print("Error: Could not read the CSV. Check the file and permissions, then try again.", file=sys.stderr)
+        return 1
+    except CSVFormatError as exc:
         print(f"Error: {exc}", file=sys.stderr)
         return 1
 
@@ -91,10 +94,15 @@ def main() -> int:
     try:
         answer = input("Export results to CSV? [y / n]: ").strip().lower()
     except EOFError:
+        print("No export requested; input is unavailable.", file=sys.stderr)
         answer = ""
     if answer in {"y", "yes"}:
         output_path = Path.cwd() / "results.csv"
-        output_path.write_text(export_results_csv(summary), encoding="utf-8")
+        try:
+            output_path.write_text(export_results_csv(summary), encoding="utf-8")
+        except OSError:
+            print("Error: Could not write results.csv. Check the directory permissions and try again.", file=sys.stderr)
+            return 1
         print(f"Results exported to {output_path}")
     return 0
 

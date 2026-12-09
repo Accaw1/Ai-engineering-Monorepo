@@ -1,12 +1,22 @@
 # Active Context — What We're Working On Now
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 > Short-lived context: current focus, recent decisions and open questions. Rewrite this file whenever the focus changes. Long-term history goes in [`progress.md`](./progress.md).
 
 ## Current focus
 
-**AUTH-03 password recovery and change** (branch `feature/password-reset`):
+**Error handling audit** (branch `feature/error-handling-audit`):
+
+- The API returns generic structured 500 responses and sanitized validation
+  errors; backoffice request errors and React render failures offer recovery.
+- The incident, supplier-seeding, admin, and pandas scripts report expected
+  failures without raw storage paths or data. The operations test page avoids
+  displaying raw exception details.
+- Browser verification covered a supplier failure/retry and render recovery
+  with synthetic responses. Live Resend delivery remains unverified.
+
+## Recent work: AUTH-03 password recovery and change
 
 - React migration was merged in PR #11; AUTH-02 was merged in PR #12.
 - The developer chose Resend and approved invalidating all sessions on

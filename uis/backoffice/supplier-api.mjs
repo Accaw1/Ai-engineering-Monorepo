@@ -1,15 +1,54 @@
+const safeDetails = new Set([
+  "Invalid credentials", "Unauthorized", "Staff access required", "Administrator access required",
+  "Email already registered", "Email already registered.", "Candidate not found", "Note not found",
+  "Supplier not found", "User not found", "No analysis available.",
+  "No incident analysis is available. Upload a CSV first.",
+  "Upload a CSV file with a .csv extension.", "The uploaded file is empty.",
+  "The CSV must use UTF-8 encoding.", "The CSV contains no incident records.",
+  "The CSV is empty or has no header row.", "The CSV could not be parsed. Check its format and try again.",
+  "This reset link is invalid, expired, or already used. Request a new link.",
+  "Current password is incorrect or your credentials changed.",
+  "Your session has expired. Sign in again.",
+]);
+const safeValidationMessages = new Set([
+  "Invalid email", "Invalid email address", "Password must be valid UTF-8",
+  "Password must contain 1 to 72 UTF-8 bytes without NUL",
+  "Password must be at most 72 bytes.", "Enter a valid name or position",
+  "Enter a valid phone number", "Enter a valid HTTP or HTTPS URL",
+  "Note cannot be blank", "Currency must be COP for Colombia or USD for USA",
+]);
+
+function validationIssues(detail) {
+  if (!Array.isArray(detail)) return [];
+  return detail.flatMap((issue) => {
+    if (!issue || !Array.isArray(issue.loc)) return [];
+    const message = typeof issue.msg === "string" ? issue.msg.replace(/^Value error, /, "") : "";
+    return [{
+      loc: issue.loc,
+      type: typeof issue.type === "string" ? issue.type : "",
+      msg: safeValidationMessages.has(message) ? message : "Check this value and try again.",
+    }];
+  });
+}
+
 function messageFrom(body, status) {
-  if (Array.isArray(body?.detail)) {
-    return body.detail.map((item) => `${item.loc.slice(1).join(".")}: ${item.msg}`).join("; ");
+  if (status >= 500) return "The service is temporarily unavailable. Please try again later.";
+  if (Array.isArray(body?.detail)) return "Please check the highlighted fields and try again.";
+  if (typeof body?.detail === "string" && safeDetails.has(body.detail)) return body.detail;
+  if (status === 400 && typeof body?.detail === "string" &&
+      /^Missing required CSV columns: (incident_id|date|location_id|category|description|status|customer_id|satisfaction_score|reporter_id)(, (incident_id|date|location_id|category|description|status|customer_id|satisfaction_score|reporter_id))*$/.test(body.detail)) {
+    return body.detail;
   }
-  return typeof body?.detail === "string" ? body.detail : `Request failed (${status}).`;
+  if (status === 403) return "You do not have permission to do that. Contact an administrator.";
+  if (status === 404) return "The requested item could not be found. Check it and try again.";
+  return "We couldn't complete your request. Please check your input and try again.";
 }
 
 export class ApiResponseError extends Error {
   constructor(status, body) {
     super(messageFrom(body, status));
     this.status = status;
-    this.detail = body?.detail;
+    this.detail = Array.isArray(body?.detail) ? validationIssues(body.detail) : undefined;
   }
 }
 
@@ -30,7 +69,16 @@ export function fieldErrorsFrom(error, fields) {
 async function readResponse(response) {
   if (response.status === 204) return null;
   const contentType = response.headers.get("content-type") || "";
-  const body = contentType.includes("application/json") ? await response.json() : null;
+  let body = null;
+  if (contentType.includes("application/json")) {
+    try {
+      body = await response.json();
+    } catch (error) {
+      if (error?.name === "AbortError") throw error;
+      if (!response.ok) throw new ApiResponseError(response.status, null);
+      throw new Error("The service returned an unexpected response. Please try again.");
+    }
+  }
   if (!response.ok) throw new ApiResponseError(response.status, body);
   if (body === null) throw new Error("The API returned an unexpected response.");
   return body;

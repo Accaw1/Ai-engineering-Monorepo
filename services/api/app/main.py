@@ -1,7 +1,8 @@
 """Brasaland central FastAPI application."""
 
+import logging
+
 from fastapi import FastAPI, Request
-from fastapi.exception_handlers import request_validation_exception_handler
 from fastapi.exceptions import RequestValidationError
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
@@ -14,6 +15,8 @@ from .domains.suppliers import router as suppliers_router
 from .domains.talent import router as talent_router
 from .domains.users import router as users_router
 from .supplier_database import initialize_database
+
+logger = logging.getLogger(__name__)
 
 
 def create_app() -> FastAPI:
@@ -31,6 +34,18 @@ def create_app() -> FastAPI:
         description="Central API for Brasaland Digital internal operations.",
         lifespan=lifespan,
     )
+
+    @application.middleware("http")
+    async def unexpected_error(request: Request, call_next):
+        try:
+            return await call_next(request)
+        except Exception as exc:
+            logger.error("Request failed unexpectedly (%s).", type(exc).__name__)
+            return JSONResponse(
+                status_code=500,
+                content={"detail": "The service could not complete the request. Please try again later."},
+            )
+
     application.add_middleware(
         CORSMiddleware,
         allow_origins=("http://localhost:5173", "http://127.0.0.1:5173"),
@@ -46,11 +61,12 @@ def create_app() -> FastAPI:
 
     @application.exception_handler(RequestValidationError)
     async def validation_error(request: Request, exc: RequestValidationError):
-        sanitized = ("/suppliers", "/users", "/profiles", "/auth", "/talent")
-        if not any(request.url.path == prefix or request.url.path.startswith(prefix + "/") for prefix in sanitized):
-            return await request_validation_exception_handler(request, exc)
         details = [
-            {"type": error["type"], "loc": error["loc"], "msg": error["msg"]}
+            {
+                "type": error["type"],
+                "loc": error["loc"][:-1] if error["type"] == "extra_forbidden" else error["loc"],
+                "msg": error["msg"],
+            }
             for error in exc.errors()
         ]
         return JSONResponse(status_code=422, content={"detail": details})

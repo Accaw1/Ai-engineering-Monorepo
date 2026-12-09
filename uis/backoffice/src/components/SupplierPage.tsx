@@ -58,6 +58,7 @@ export function SupplierPage() {
   const [category, setCategory] = useState("");
   const [suppliers, setSuppliers] = useState<Supplier[]>([]);
   const [message, setMessage] = useState("");
+  const [loadError, setLoadError] = useState(false);
   const [formMessage, setFormMessage] = useState("");
   const [updateMessage, setUpdateMessage] = useState("");
   const [busy, setBusy] = useState(false);
@@ -69,13 +70,17 @@ export function SupplierPage() {
     if (country) params.set("country", country);
     if (category) params.set("category", category);
     setSuppliers([]);
+    setLoadError(false);
     setMessage("Loading suppliers…");
     staffClient.request(`/suppliers?${params}`, { signal: controller.signal }).then((data: Supplier[]) => {
       if (controller.signal.aborted) return;
       setSuppliers(data);
       setMessage(data.length ? `${data.length} supplier(s).` : "No suppliers match these filters.");
     }).catch((error: unknown) => {
-      if (!isAbort(error)) setMessage(errorMessage(error));
+      if (!isAbort(error)) {
+        setLoadError(true);
+        setMessage(errorMessage(error));
+      }
     });
     return () => controller.abort();
   }, [country, category, revision]);
@@ -136,6 +141,7 @@ export function SupplierPage() {
         </select></label>
       </div>
       <p className="feedback" role="status">{message}</p>
+      {loadError && <button type="button" className="secondary-button" onClick={() => setRevision((value) => value + 1)}>Try again</button>}
       <p className="feedback" role="status">{updateMessage}</p>
       <div className="table-scroll"><table className="supplier-table">
         <thead><tr>{["Name", "Country", "Categories", "Rate per unit", "Status", "Actions"].map((label) => <th key={label} scope="col">{label}</th>)}</tr></thead>

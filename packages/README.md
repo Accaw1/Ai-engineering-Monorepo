@@ -8,3 +8,6 @@ Each subfolder under `packages/` should represent **one versionable package** (f
 - **Recommendation**: document packages as you add them—their public API and how they are consumed from `apps/`, `agents/`, and `workflows/`.
 
 > _Spanish version: [README.es.md](./README.es.md)._
+
+The [`brasaland-operations` test page](./brasaland-operations/README.md#test-page)
+reports action failures without displaying raw exception details.

@@ -1,5 +1,10 @@
 """Import the procurement supplier directory."""
 
+import sys
+from json import JSONDecodeError
+
+from pydantic import ValidationError
+
 SUPPLIERS_SEED = [
     {
         "name": "Carnes del Valle S.A.S.",
@@ -149,12 +154,17 @@ SUPPLIERS_SEED = [
 ]
 
 
-def main() -> None:
+def main() -> int:
     from .supplier_database import seed_database
 
-    inserted = seed_database()
+    try:
+        inserted = seed_database()
+    except (OSError, JSONDecodeError, ValidationError):
+        print("Error: Could not update the supplier database. Check its availability and try again.", file=sys.stderr)
+        return 1
     print(f"Inserted {inserted} supplier(s).")
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    raise SystemExit(main())

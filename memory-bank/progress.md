@@ -1,6 +1,6 @@
 # Progress — State of Development
 
-Last updated: 2026-12-08
+Last updated: 2026-12-09
 
 > What exists, what works, what's next. Update this file in the same branch as any change to product folders (enforced by the [`update-memory-bank`](../.agents/skills/update-memory-bank/SKILL.md) skill).
 
@@ -20,12 +20,13 @@ Last updated: 2026-12-08
 | 2026-12-04 | Supplier directory fixes | Missing supplier deletion returns 404 across supported TinyDB versions; supplier page uses staff sign-in and bearer tokens (PR #9) | `services/api`, `uis/backoffice` |
 | 2026-12-08 | React migration and navigation | Incident/supplier React views, integrated talent, shared backoffice navbar and authenticated incident requests; public React site with preserved entry URLs and local forms (PR #11) | `uis/backoffice`, `uis/website`, `memory-bank` |
 | 2026-12-08 | AUTH-02 frontend authentication | Login, registration, editable profile, localStorage JWT lifecycle and clean guarded routes; public website unchanged (PR #12) | `uis/backoffice`, `memory-bank` |
+| 2026-12-08 | AUTH-03 password recovery and change | API and backoffice password recovery, Resend delivery and session revocation (PR #13); live inbox verification remains pending | `services/api`, `uis/backoffice`, `memory-bank` |
 
 ## In progress
 
 | Started | Milestone | Deliverable | Paths |
 | --- | --- | --- | --- |
-| 2026-12-08 | AUTH-03 password recovery and change | API and backoffice flows implemented on `feature/password-reset`; tests pass with mocked Resend. Live inbox verification awaits locally configured provider credentials | `services/api`, `uis/backoffice`, `memory-bank` |
+| 2026-12-09 | Error handling audit | Structured and sanitized API failures, frontend recovery, and safer command-line error reporting; pending review | `services/api`, `uis/`, `scripts/`, `skills/data-analysis`, `packages/brasaland-operations` |
 
 ## What works today
 
