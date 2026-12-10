@@ -121,16 +121,67 @@ class AuthApiTests(unittest.TestCase):
         self.assertEqual(self.request("GET", "/profiles/me", token=login["access_token"])[1]["name"], "New")
         self.assertEqual(self.request("POST", "/users", {"email": "new@example.com", "password": "x"})[0], 409)
         self.assertEqual(self.request("POST", "/users", {"email": "x@example.com", "password": "x", "role": "admin"})[0], 422)
-        for password in ("x" * 73, "x\x00y", "\ud800"):
+        for password in ("", "x" * 73, "x\x00y", "\ud800"):
             status, error = self.request("POST", "/users", {"email": "bad@example.com", "password": password})
             self.assertEqual(status, 422)
-            self.assertNotIn(password, json.dumps(error))
+            if password:
+                self.assertNotIn(password, json.dumps(error))
         self.assertEqual(self.request("POST", "/auth/login", {"email": "new@example.com", "password": "wrong"})[0], 401)
         status, form_token = self.request("POST", "/auth/login", {
             "username": "new@example.com", "password": "new-password",
         }, content_type="application/x-www-form-urlencoded")
         self.assertEqual(status, 200)
         self.assertEqual(form_token["token_type"], "bearer")
+
+    def test_login_rejects_malformed_and_inactive_credentials(self) -> None:
+        self.assertEqual(self.request("POST", "/auth/login", {"email": self.user.email})[0], 422)
+        self.assertEqual(self.request("POST", "/auth/login", {"email": self.user.email, "password": ""})[0], 422)
+        auth_store.update_user(self.user.id, UserUpdate(is_active=False))
+        self.assertEqual(self.request("POST", "/auth/login", {
+            "email": self.user.email, "password": "user-password",
+        })[0], 401)
+
+    def test_user_routes_cover_missing_accounts_and_denied_access(self) -> None:
+        self.assertEqual(self.request("GET", "/users")[0], 401)
+        self.assertEqual(self.request("GET", "/users", token=self.user_token)[0], 403)
+        status, users = self.request("GET", "/users", token=self.admin_token)
+        self.assertEqual(status, 200)
+        self.assertEqual({user["id"] for user in users}, {self.user.id, self.admin.id})
+        self.assertEqual(self.request("GET", f"/users/{self.admin.id}", token=self.user_token)[0], 403)
+        self.assertEqual(self.request("GET", "/users/missing", token=self.admin_token)[0], 404)
+        self.assertEqual(self.request("DELETE", "/users/missing", token=self.admin_token)[0], 404)
+        self.assertEqual(self.request("DELETE", f"/users/{self.user.id}", token=self.admin_token)[0], 204)
+        self.assertEqual(self.request("GET", "/users", token=self.admin_token)[1][0]["id"], self.admin.id)
+
+    def test_profile_routes_reject_missing_auth_and_invalid_profiles(self) -> None:
+        self.assertEqual(self.request("GET", "/profiles/me")[0], 401)
+        self.assertEqual(self.request("PUT", "/profiles/me", {"name": "New name"})[0], 401)
+        status, profile = self.request("GET", "/profiles/me", token=self.user_token)
+        self.assertEqual(status, 200)
+        self.assertIsNone(profile["phone"])
+        self.assertIsNone(profile["address"])
+        self.assertEqual(self.request("PUT", "/profiles/me", {
+            "name": "x" * 201,
+        }, self.user_token)[0], 422)
+
+        from tinydb import Query
+
+        with auth_store.open_database() as db:
+            db.table("profiles").remove(Query().user_id == self.user.id)
+        self.assertEqual(self.request("GET", "/profiles/me", token=self.user_token)[0], 500)
+        self.assertEqual(self.request("PUT", "/profiles/me", {
+            "name": "New name",
+        }, self.user_token)[0], 500)
+
+    def test_change_password_rejects_password_boundary_violations(self) -> None:
+        for password in ("", "x" * 73, "x\x00y"):
+            with self.subTest(password_length=len(password)):
+                self.assertEqual(self.request("POST", "/auth/change-password", {
+                    "current_password": "user-password", "new_password": password,
+                }, self.user_token)[0], 422)
+        self.assertEqual(self.request("POST", "/auth/login", {
+            "email": self.user.email, "password": "user-password",
+        })[0], 200)
 
     def test_unexpected_error_is_structured_and_redacted(self) -> None:
         def fail():

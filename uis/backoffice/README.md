@@ -145,5 +145,7 @@ The build includes TypeScript checking. Tests cover registration payloads and
 field errors, persistent sessions, fresh bearer headers, profile requests,
 401/403 behavior, stale-session races, cancellation, supplier requests,
 multipart incident upload, authenticated CSV downloads/errors, public reset
-payloads, and authenticated password changes. Password recovery requires the
-AUTH-03 API endpoints and Resend configuration.
+payloads, and authenticated password changes. Jest additionally tests
+candidate validation and date/date-time formatting with valid and invalid
+inputs, plus empty form creation. Password recovery requires the AUTH-03 API
+endpoints and Resend configuration.

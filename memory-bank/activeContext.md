@@ -1,12 +1,23 @@
 # Active Context — What We're Working On Now
 
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 
 > Short-lived context: current focus, recent decisions and open questions. Rewrite this file whenever the focus changes. Long-term history goes in [`progress.md`](./progress.md).
 
 ## Current focus
 
-**Error handling audit** (branch `feature/error-handling-audit`):
+**AUTH-088 authentication API test suite** (branch `feature/error-handling-audit`):
+
+- `services/api/TESTING.md` records happy-path, edge-case and failure cases for
+  every account and authentication endpoint, with run commands and coverage.
+- `uv run pytest` passes 38 tests; pytest-cov reports 95.52% across the
+  authentication endpoint, authorization, account-store and recovery modules.
+- New cases include malformed/inactive login, missing users, missing/corrupt
+  profiles, and password byte-boundary validation.
+- The backoffice `npm test` command also runs four Jest utility tests; the
+  tested formatting and validation modules report 79.16% statement coverage.
+
+The existing error-handling audit on this branch:
 
 - The API returns generic structured 500 responses and sanitized validation
   errors; backoffice request errors and React render failures offer recovery.
