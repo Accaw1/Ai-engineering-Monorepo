@@ -1,6 +1,6 @@
 # Progress — State of Development
 
-Last updated: 2026-12-09
+Last updated: 2026-12-10
 
 > What exists, what works, what's next. Update this file in the same branch as any change to product folders (enforced by the [`update-memory-bank`](../.agents/skills/update-memory-bank/SKILL.md) skill).
 
@@ -27,6 +27,7 @@ Last updated: 2026-12-09
 | Started | Milestone | Deliverable | Paths |
 | --- | --- | --- | --- |
 | 2026-12-09 | Error handling audit | Structured and sanitized API failures, frontend recovery, and safer command-line error reporting; pending review | `services/api`, `uis/`, `scripts/`, `skills/data-analysis`, `packages/brasaland-operations` |
+| 2026-12-10 | AUTH-088 API test coverage | 38 passing API tests with 95.52% auth coverage and 92.43% supplier/incident coverage, plus four backoffice Jest utility tests | `services/api/tests`, `services/api/TESTING.md`, `uis/backoffice/tests` |
 
 ## What works today
 

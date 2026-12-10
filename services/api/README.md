@@ -187,15 +187,12 @@ the token into a client's bearer authorization header.
 
 ## Test
 
+Run from this folder. The test plan, endpoint cases, and latest coverage result
+are documented in [TESTING.md](./TESTING.md).
+
 ```sh
-uv run python -m unittest discover -s tests -v
-```
-
-If `uv` is unavailable but the project's virtual environment is already
-installed, the Windows equivalent is:
-
-```powershell
-.\.venv\Scripts\python.exe -m unittest discover -s tests -v
+uv run pytest
+uv run pytest --cov=app.domains.auth --cov=app.domains.users --cov=app.domains.profiles --cov=app.auth_security --cov=app.auth_store --cov=app.password_recovery --cov-report=term-missing --cov-fail-under=70
 ```
 
 Auth tests cover generic recovery responses, Resend payloads, expiry,
