@@ -9,12 +9,16 @@ dependencies = [
     "pydantic>=2,<3",
     "python-jose[cryptography]>=3.5.0",
     "python-multipart>=0.0.12,<1",
+    "psycopg2-binary>=2.9,<3",
+    "sqlmodel>=0.0.24,<1",
     "tinydb>=4.8,<5",
     "uvicorn[standard]>=0.34,<1",
+    "python-dotenv>=1.2.4",
 ]
 
 [project.scripts]
 seed = "app.seed:main"
+seed-inventory = "app.domains.inventory.seed:main"
 
 [build-system]
 requires = ["setuptools>=75"]

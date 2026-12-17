@@ -29,6 +29,7 @@ class SupplierApiTests(unittest.TestCase):
             "BRASALAND_AUTH_DB": str(Path(self.temp.name) / "auth.json"),
             "JWT_SECRET_KEY": "test-key-not-for-production-123456789",
             "ACCESS_TOKEN_EXPIRE_MINUTES": "30",
+            "DATABASE_URL": "",
         })
         self.env.start()
         initialize_database()
