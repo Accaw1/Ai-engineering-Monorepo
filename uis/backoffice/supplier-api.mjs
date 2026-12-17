@@ -35,6 +35,12 @@ function messageFrom(body, status) {
   if (status >= 500) return "The service is temporarily unavailable. Please try again later.";
   if (Array.isArray(body?.detail)) return "Please check the highlighted fields and try again.";
   if (typeof body?.detail === "string" && safeDetails.has(body.detail)) return body.detail;
+  // Inventory stock errors are intentionally exposed only when they match the
+  // backend's exact, bounded message format; arbitrary API details stay masked.
+  if (status === 400 && typeof body?.detail === "string" &&
+      /^Insufficient stock for ingredient '[^'\r\n]{1,120}'\. Available: \d+(?:\.\d+)?, requested: \d+(?:\.\d+)?\.$/.test(body.detail)) {
+    return body.detail;
+  }
   if (status === 400 && typeof body?.detail === "string" &&
       /^Missing required CSV columns: (incident_id|date|location_id|category|description|status|customer_id|satisfaction_score|reporter_id)(, (incident_id|date|location_id|category|description|status|customer_id|satisfaction_score|reporter_id))*$/.test(body.detail)) {
     return body.detail;

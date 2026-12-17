@@ -36,6 +36,26 @@ test("unexpected API failures and invalid JSON do not expose technical details",
   });
 });
 
+test("inventory insufficient-stock errors are readable while arbitrary 400 details stay masked", async () => {
+  const valid = "Insufficient stock for ingredient 'Beef brisket'. Available: 2, requested: 3.";
+  let response = json({ detail: valid }, 400);
+  const client = createClient("http://localhost:8000", () => {}, async () => response);
+  await assert.rejects(client.forgotPassword("user@example.test"), (error) => {
+    assert.equal(error.message, valid);
+    return true;
+  });
+  response = json({ detail: "private internal data" }, 400);
+  await assert.rejects(client.forgotPassword("user@example.test"), (error) => {
+    assert.doesNotMatch(error.message, /private internal data/);
+    return true;
+  });
+  response = json({ detail: "Insufficient stock for ingredient 'Beef\nsecret'. Available: 2, requested: 3." }, 400);
+  await assert.rejects(client.forgotPassword("user@example.test"), (error) => {
+    assert.doesNotMatch(error.message, /secret/);
+    return true;
+  });
+});
+
 test("malformed validation responses cannot leak or crash field error handling", () => {
   const error = new ApiResponseError(422, {
     detail: [{ loc: ["body", "email"], msg: "secret value" }, { msg: "secret" }, null],

@@ -12,6 +12,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         incidents: resolve(import.meta.dirname, "index.html"),
+        inventory: resolve(import.meta.dirname, "inventory.html"),
         suppliers: resolve(import.meta.dirname, "suppliers.html"),
         talent: resolve(import.meta.dirname, "talent.html"),
       },
