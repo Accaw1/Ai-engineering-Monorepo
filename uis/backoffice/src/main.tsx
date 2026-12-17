@@ -12,6 +12,7 @@ import { CandidateDetailView } from "@/components/candidate-detail/CandidateDeta
 import { CandidateForm } from "@/components/candidate-form/CandidateForm";
 import { EditCandidateView } from "@/components/candidate-form/EditCandidateView";
 import { CandidateListView } from "@/components/candidates/CandidateListView";
+import { IngredientListPage, InboundOrderPage, OutboundOrderPage, IngredientOrdersPage } from "@/components/inventory/InventoryPages";
 import { ToastProvider } from "@/components/ToastProvider";
 import { CandidateProvider } from "@/hooks/CandidateContext";
 import { ACTIVE_SEARCH } from "@/lib/company";
@@ -66,6 +67,8 @@ function BackofficeApp() {
       "/": "Incident Analysis", "/suppliers": "Suppliers", "/talent": "Talent Pipeline",
       "/login": "Sign in", "/register": "Create an account", "/account/profile": "Your profile",
       "/forgot-password": "Forgot password", "/reset-password": "Reset password", "/account/change-password": "Change password",
+      "/backoffice/inventory/products": "Ingredient stock", "/backoffice/inventory/orders/inbound": "Log delivery",
+      "/backoffice/inventory/orders/outbound": "Log consumption or waste", "/backoffice/inventory/orders": "Ingredient order history",
     };
     document.title = `${titles[pathname] || "Backoffice"} | Brasaland Backoffice`;
   }, [pathname]);
@@ -88,6 +91,11 @@ function BackofficeApp() {
                 <Route element={<RequireSession staffOnly />}>
                   <Route path="/" element={<IncidentPage />} />
                   <Route path="/suppliers" element={<SupplierPage />} />
+                  <Route path="/backoffice/inventory" element={<Navigate to="/backoffice/inventory/products" replace />} />
+                  <Route path="/backoffice/inventory/products" element={<IngredientListPage />} />
+                  <Route path="/backoffice/inventory/orders/inbound" element={<InboundOrderPage />} />
+                  <Route path="/backoffice/inventory/orders/outbound" element={<OutboundOrderPage />} />
+                  <Route path="/backoffice/inventory/orders" element={<IngredientOrdersPage />} />
                   <Route path="/talent" element={<div className="space-y-6"><section>
                     <p className="text-xs font-semibold uppercase tracking-widest text-flame">Active search</p>
                     <h1 className="mt-1 font-display text-3xl sm:text-4xl">{ACTIVE_SEARCH.position} candidates</h1>

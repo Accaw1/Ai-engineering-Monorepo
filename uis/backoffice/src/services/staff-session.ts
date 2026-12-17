@@ -24,12 +24,18 @@ declare global {
   interface Window {
     BRASALAND_API_URL?: string;
   }
+  interface ImportMetaEnv {
+    readonly VITE_BRASALAND_API_URL?: string;
+  }
+  interface ImportMeta {
+    readonly env: ImportMetaEnv;
+  }
 }
 
 let sessionEnded: (message: string) => void = () => {};
 
 export const staffClient = createSupplierClient(
-  window.BRASALAND_API_URL || "http://localhost:8000",
+  window.BRASALAND_API_URL || import.meta.env.VITE_BRASALAND_API_URL || "http://localhost:8000",
   (message: string) => sessionEnded(message),
 );
 
