@@ -67,7 +67,7 @@ rotation invalidates all existing tokens.
   their own password, must use `/auth/change-password` instead of `PUT /users/{id}`.
   Admins can still set another user's password.
 - `GET` and `PUT /profiles/me` access only the caller's profile. Passwords
-  must contain 1–72 UTF-8 bytes without NUL and are stored as bcrypt hashes. Emails are
+  must contain 1â€“72 UTF-8 bytes without NUL and are stored as bcrypt hashes. Emails are
   normalized to lowercase and must be unique.
 
 To provision the first administrator, register the account first, then run
@@ -101,11 +101,11 @@ data migration; their old tokens also stop working after password rotation.
   registered, unknown, and inactive addresses. Sending happens in a background
   task. Delivery/configuration failures are logged without addresses, keys or
   tokens and do not disclose account existence in the response.
-- `POST /auth/reset-password` accepts `{"token":"…","new_password":"…"}`.
+- `POST /auth/reset-password` accepts `{"token":"â€¦","new_password":"â€¦"}`.
   Invalid, expired, superseded or used tokens return 400. A successful reset
   updates the bcrypt hash and invalidates the reset link and all sessions.
 - `POST /auth/change-password` requires bearer authentication and accepts
-  `{"current_password":"…","new_password":"…"}`. Wrong current passwords
+  `{"current_password":"â€¦","new_password":"â€¦"}`. Wrong current passwords
   return 400; success signs out every session, including the caller. Missing
   or invalid authentication returns 401. Standard payload validation is 422.
 
@@ -201,3 +201,22 @@ revocation, current-password verification and legacy-account compatibility.
 
 Incident analysis results are held per user in process memory until the API restarts;
 supplier records persist in the TinyDB file.
+## Inventory API
+
+The `/inventory` routes keep identity and inventory persistence separate: users
+remain in the existing TinyDB auth store, while ingredients and their entry/exit
+ledger are stored in Supabase PostgreSQL via SQLModel. Copy `.env.example` to
+`.env` in this folder and set `DATABASE_URL` to the Supabase transaction-pooler
+connection URI. The application loads this file at startup and creates the
+inventory tables when a URL is configured. Never commit `.env` or credentials.
+
+After registering at least one account (so seed orders can carry a real TinyDB
+user UUID), load the minimum Brasaland inventory demo data with:
+
+```sh
+uv run seed-inventory
+```
+
+The seed operation is idempotent. Inventory GET endpoints are public; product
+creation and inbound/outbound order writes require a bearer token. Stock is
+computed from the complete entry/exit ledger and is never stored on Ingredient.
