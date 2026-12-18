@@ -13,6 +13,7 @@ from dotenv import load_dotenv
 from .auth_security import auth_settings
 from .domains.auth import router as auth_router
 from .domains.incidents.router import router as incidents_router
+from .domains.incidents.management_router import router as incident_management_router
 from .domains.inventory.database import initialize_inventory_database
 from .domains.inventory.router import router as inventory_router
 from .domains.profiles import router as profiles_router
@@ -64,6 +65,7 @@ def create_app() -> FastAPI:
     application.include_router(auth_router)
     application.include_router(users_router)
     application.include_router(profiles_router)
+    application.include_router(incident_management_router)
     application.include_router(incidents_router)
     application.include_router(suppliers_router)
     application.include_router(talent_router)
