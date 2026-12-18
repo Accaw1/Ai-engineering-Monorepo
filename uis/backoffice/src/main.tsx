@@ -6,6 +6,7 @@ import { ForgotPasswordPage, PasswordPage } from "@/components/PasswordViews";
 import { ErrorState, LoadingState } from "@/components/StateViews";
 import { AuthProvider, useAuth } from "@/hooks/AuthContext";
 import { IncidentPage } from "@/components/IncidentPage";
+import { IncidentManagerPage } from "@/components/IncidentManagerPage";
 import { SupplierPage } from "@/components/SupplierPage";
 import { AppHeader } from "@/components/AppHeader";
 import { CandidateDetailView } from "@/components/candidate-detail/CandidateDetailView";
@@ -64,7 +65,7 @@ function BackofficeApp() {
   const { state, restore, signOut } = useAuth();
   useEffect(() => {
     const titles: Record<string, string> = {
-      "/": "Incident Analysis", "/suppliers": "Suppliers", "/talent": "Talent Pipeline",
+      "/": "Incident Analysis", "/incidents": "Incident Manager", "/suppliers": "Suppliers", "/talent": "Talent Pipeline",
       "/login": "Sign in", "/register": "Create an account", "/account/profile": "Your profile",
       "/forgot-password": "Forgot password", "/reset-password": "Reset password", "/account/change-password": "Change password",
       "/backoffice/inventory/products": "Ingredient stock", "/backoffice/inventory/orders/inbound": "Log delivery",
@@ -91,6 +92,7 @@ function BackofficeApp() {
                 <Route element={<RequireSession staffOnly />}>
                   <Route path="/" element={<IncidentPage />} />
                   <Route path="/suppliers" element={<SupplierPage />} />
+                  <Route path="/incidents" element={<IncidentManagerPage />} />
                   <Route path="/backoffice/inventory" element={<Navigate to="/backoffice/inventory/products" replace />} />
                   <Route path="/backoffice/inventory/products" element={<IngredientListPage />} />
                   <Route path="/backoffice/inventory/orders/inbound" element={<InboundOrderPage />} />

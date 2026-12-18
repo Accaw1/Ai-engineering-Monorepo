@@ -25,7 +25,8 @@ export function AppHeader() {
         </Link>
         <nav aria-label="Main navigation" className="flex flex-wrap items-center gap-2 text-sm">
           {user && isStaff(user) && <>
-            <NavLink end to="/" className="nav-item">Incidents</NavLink>
+            <NavLink end to="/" className="nav-item">Incident analysis</NavLink>
+            <NavLink to="/incidents" className="nav-item">Incident manager</NavLink>
             <NavLink to="/suppliers" className="nav-item">Suppliers</NavLink>
             <NavLink to="/backoffice/inventory/products" className="nav-item">Inventory</NavLink>
             <NavLink to="/talent" className="nav-item">Talent pipeline</NavLink>
