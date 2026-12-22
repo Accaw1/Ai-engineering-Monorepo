@@ -1,0 +1,68 @@
+services:
+  website:
+    build:
+      context: ./uis/website
+      dockerfile: Dockerfile
+    ports:
+      - "${WEBSITE_PORT:-3000}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app
+
+  backoffice:
+    build:
+      context: ./uis/backoffice
+      dockerfile: Dockerfile
+    ports:
+      - "${BACKOFFICE_PORT:-3001}:8080"
+    depends_on:
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
+    networks:
+      - app
+
+  backend:
+    build:
+      context: .
+      dockerfile: services/Dockerfile
+    expose:
+      - "8000"
+    environment:
+      JWT_SECRET_KEY: ${JWT_SECRET_KEY:?Set a unique production JWT_SECRET_KEY in the shell or .env}
+      ACCESS_TOKEN_EXPIRE_MINUTES: ${ACCESS_TOKEN_EXPIRE_MINUTES:-60}
+      PASSWORD_RESET_EXPIRE_MINUTES: ${PASSWORD_RESET_EXPIRE_MINUTES:-30}
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:?Set production HTTPS UI origins in the shell or .env}
+      DATABASE_URL: ${DATABASE_URL:-}
+      RESEND_API_KEY: ${RESEND_API_KEY:-}
+      RESEND_FROM_EMAIL: ${RESEND_FROM_EMAIL:-}
+      PASSWORD_RESET_URL: ${PASSWORD_RESET_URL:-}
+      BRASALAND_AUTH_DB: /data/auth.json
+      BRASALAND_SUPPLIERS_DB: /data/suppliers.json
+      BRASALAND_TALENT_DB: /data/talent.json
+      BRASALAND_INCIDENTS_DB: /data/incidents.sqlite3
+    volumes:
+      - api_data:/data
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3)"
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    restart: unless-stopped
+    networks:
+      - app
+
+networks:
+  app:
+    driver: bridge
+
+volumes:
+  api_data:
