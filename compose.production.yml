@@ -1,29 +1,40 @@
 services:
+  proxy:
+    image: caddy:2-alpine
+    ports:
+      - "80:80"
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - website
+      - backend
+    restart: unless-stopped
+    networks:
+      - app-network
+
   website:
     build:
       context: ./uis/website
       dockerfile: Dockerfile
-    ports:
-      - "${WEBSITE_PORT:-3000}:8080"
     depends_on:
       backend:
         condition: service_healthy
     restart: unless-stopped
     networks:
-      - app
+      - app-network
 
   backoffice:
     build:
       context: ./uis/backoffice
       dockerfile: Dockerfile
-    ports:
-      - "${BACKOFFICE_PORT:-3001}:8080"
     depends_on:
       backend:
         condition: service_healthy
     restart: unless-stopped
     networks:
-      - app
+      - app-network
 
   backend:
     build:
@@ -58,11 +69,13 @@ services:
       start_period: 10s
     restart: unless-stopped
     networks:
-      - app
+      - app-network
 
 networks:
-  app:
+  app-network:
     driver: bridge
 
 volumes:
   api_data:
+  caddy_data:
+  caddy_config:

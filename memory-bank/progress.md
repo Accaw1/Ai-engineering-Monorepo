@@ -1,6 +1,6 @@
 # Progress — State of Development
 
-Last updated: 2026-12-10
+Last updated: 2026-12-22
 
 > What exists, what works, what's next. Update this file in the same branch as any change to product folders (enforced by the [`update-memory-bank`](../.agents/skills/update-memory-bank/SKILL.md) skill).
 
@@ -28,6 +28,7 @@ Last updated: 2026-12-10
 | --- | --- | --- | --- |
 | 2026-12-09 | Error handling audit | Structured and sanitized API failures, frontend recovery, and safer command-line error reporting; pending review | `services/api`, `uis/`, `scripts/`, `skills/data-analysis`, `packages/brasaland-operations` |
 | 2026-12-10 | AUTH-088 API test coverage | 38 passing API tests with 95.52% auth coverage and 92.43% supplier/incident coverage, plus four backoffice Jest utility tests | `services/api/tests`, `services/api/TESTING.md`, `uis/backoffice/tests` |
+| 2026-12-22 | Container deployment | Production Compose stack with Caddy, public website, private backoffice and backend; HTTPS and external verification remain pending | `compose.production.yml`, `Caddyfile`, `services/Dockerfile`, `uis/` |
 
 ## What works today
 
@@ -83,7 +84,7 @@ Last updated: 2026-12-10
 
 - `services/api` lacks production persistence and the other central domains.
 - Other internal Operations views beyond incidents and suppliers remain unbuilt.
-- No data pipelines, agents, MCP servers, workflows, infra or root `docker-compose.yml`.
+- No data pipelines, agents, MCP servers, workflows or root `docker-compose.yml`.
 
 ## Planned next steps (in rough priority order)
 
