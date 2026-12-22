@@ -35,7 +35,7 @@ declare global {
 let sessionEnded: (message: string) => void = () => {};
 
 export const staffClient = createSupplierClient(
-  window.BRASALAND_API_URL || import.meta.env.VITE_BRASALAND_API_URL || "http://localhost:8000",
+  window.BRASALAND_API_URL || import.meta.env.VITE_BRASALAND_API_URL || `${window.location.origin}/api`,
   (message: string) => sessionEnded(message),
 );
 

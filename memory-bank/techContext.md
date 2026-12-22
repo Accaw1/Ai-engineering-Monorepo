@@ -1,13 +1,13 @@
 # Tech Context — Stack, Decisions and Constraints
 
-Last updated: 2026-12-09
+Last updated: 2026-12-22
 
 > Technical context. Where code goes is defined in [`systemPatterns.md`](./systemPatterns.md). Business context is in [`projectbrief.md`](./projectbrief.md).
 
 ## Repository
 
 - A **monorepo** created from the 4Geeks AI Engineering company-project template. GitHub: `Accaw1/Ai-engineering-Monorepo`. Default branch: `main`.
-- **No root workspace runner.** There is no root `package.json`, no pnpm/turbo workspace and no `docker-compose.yml` yet. **Each project is installed and run from its own folder** with its own `package.json` and `package-lock.json` (npm).
+- **No root workspace runner.** There is no root `package.json`, pnpm/turbo workspace or `docker-compose.yml`. `compose.production.yml` runs the container stack. **Each project is installed and run from its own folder** with its own `package.json` and `package-lock.json` (npm).
 - Dev environment: `.devcontainer/` (Codespaces). Image `universal:2`, Node **22**, Python with `uv`. pnpm is enabled through corepack but unused. Forwarded ports: **3000** (Next.js / test pages), **5173** (Vite), **8000** (reserved for the FastAPI API), **5678** (reserved for n8n).
 - Most template folders have bilingual READMEs: `README.md` (EN) + `README.es.md` (ES).
 
@@ -45,6 +45,7 @@ Last updated: 2026-12-09
 | D17 | **AUTH-03 uses Resend and single-use reset JWTs**, with a SHA-256 digest on the existing TinyDB user and a purpose distinct from access tokens. Every password update rotates a credential version and revokes all sessions and reset links. | Developer chose Resend and full session invalidation on 2026-12-08. Self-service changes require the current password; admin management of other users is retained | Implemented without new dependencies. Reset expiry defaults to 30 minutes (15–60 configurable); live delivery awaits local credentials. |
 | D18 | **The API's endpoint and auth logic tests run under pytest**, with pytest-cov enforcing a 70% floor across authentication modules; tests keep assertions on endpoint decisions and stored account effects | AUTH-088 requires pytest coverage for authentication endpoints and a documented test plan | Implemented in `services/api/tests/`; latest measured combined auth-module coverage is 95.52% |
 | D19 | **Backoffice TypeScript utility functions use Jest**, alongside the existing Node.js API-client tests | The challenge asks for Jest coverage where TypeScript utilities exist | Implemented in `uis/backoffice/tests/`; latest utility statement coverage is 79.16% |
+| D20 | **Caddy fronts the production Compose stack on port 80.** `/api/*` forwards to the backend with the prefix removed; other requests go to the public website. The backoffice remains private. | Keep one public entry point and preserve the existing frontend API paths | Implemented in `compose.production.yml` and `Caddyfile`; HTTPS and outside-network access remain unverified. |
 
 ## Technical constraints
 

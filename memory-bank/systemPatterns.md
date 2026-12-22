@@ -1,6 +1,6 @@
 # System Patterns — Where Code Goes and How It Fits
 
-Last updated: 2026-12-08
+Last updated: 2026-12-22
 
 > Technical context: the monorepo map and placement rules. This file is enforced by [`.agents/rules/monorepo-structure.md`](../.agents/rules/monorepo-structure.md). Read the `README.md` of a folder before adding anything to it.
 
@@ -26,7 +26,7 @@ Last updated: 2026-12-08
 | **Product** reusable AI capabilities used by those agents | `skills/<skill>/SKILL.md`, starting from `skills/_template/` |
 | MCP servers | `mcps/<server>/` |
 | n8n / scheduled automations (e.g. Monday 7am report, no-sales alert) | `workflows/` |
-| Docker, deploy, CI | `infra/` (`docker-compose.yml` goes at the repo root when created) |
+| Docker, deploy, CI | `infra/`; production Compose and its Caddyfile are at the repo root (`docker-compose.yml` goes there if created for local development) |
 | One-off scripts / internal CLIs | `scripts/` / `internal/` |
 | Cross-cutting docs, ADRs | `docs/` |
 

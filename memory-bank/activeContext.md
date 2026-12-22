@@ -1,10 +1,20 @@
 # Active Context — What We're Working On Now
 
-Last updated: 2026-12-10
+Last updated: 2026-12-22
 
 > Short-lived context: current focus, recent decisions and open questions. Rewrite this file whenever the focus changes. Long-term history goes in [`progress.md`](./progress.md).
 
 ## Current focus
+
+**Container deployment** (branch `feature/production-docker`):
+
+- `compose.production.yml` runs Caddy, the public website, private backoffice
+  and backend on a bridge network. Caddy strips `/api` before forwarding to
+  the backend.
+- Local website and API proxy checks pass; HTTPS and access from outside the
+  server remain unverified.
+
+## Previous focus
 
 **AUTH-088 authentication API test suite** (branch `feature/error-handling-audit`):
 
@@ -93,7 +103,7 @@ Treat these as proposals. Record a point as a `D#` row in `techContext.md` only 
 
 1. How will approved candidate records be exported and imported into the new database?
 2. How will existing external candidate records be identified and removed safely?
-3. When do we add a root workspace (pnpm/npm workspaces) and `docker-compose.yml`?
+3. When do we add a root workspace (pnpm/npm workspaces) and local-development `docker-compose.yml`?
 4. When should the fixed 1 USD = 4000 COP rate be replaced by a real FX source?
 5. **API vs TypeScript domain rules:** `systemPatterns.md` says the API must reuse the validation rules in `packages/brasaland-operations`, but the API is Python. The proposal suggests a Python re-implementation checked against shared test vectors in `shared/`. Needs CTO confirmation.
 6. **Time zones:** the proposal moves daily aggregates from the runtime's local zone to per-location zones. That changes an existing rule.
