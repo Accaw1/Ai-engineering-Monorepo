@@ -1,10 +1,12 @@
 import { Link } from 'react-router-dom';
+import { FoodImage } from './FoodImage.jsx';
+import { SectionEyebrow } from './SectionEyebrow.jsx';
 
 export function Home() {
   return (<main>
       <section id="home" aria-labelledby="hero-title" className="mx-auto grid max-w-7xl items-center gap-10 px-5 py-12 sm:px-8 sm:py-16 md:grid-cols-2 md:gap-12 lg:px-12 lg:py-20">
         <div className="max-w-xl">
-          <p className="mb-5 text-xs font-bold uppercase tracking-[0.16em] text-flame">Medellín roots. A table for everyone.</p>
+          <SectionEyebrow className="mb-5">Medellín roots. A table for everyone.</SectionEyebrow>
           <h1 id="hero-title" className="font-display text-5xl leading-[1.06] sm:text-6xl lg:text-7xl">The taste of the grill, in every bite</h1>
           <p className="mt-6 max-w-lg text-base leading-7 text-ink/75 sm:text-lg sm:leading-8">Since 2008 serving the best grilled meats in Colombia and the United States. 14 locations, one passion for quality and flavor.</p>
           <div className="mt-8 flex flex-wrap items-center gap-4">
@@ -18,7 +20,7 @@ export function Home() {
           </div>
         </div>
         <figure className="relative mx-auto w-full max-w-xl md:ml-auto">
-          <img className="aspect-[4/3] w-full rounded-t-[10rem] rounded-b-[2rem] object-cover shadow-xl sm:aspect-[5/4]" src="/images/brasaland-grill.webp" alt="A table of grilled food fresh from the barbecue" width="900" height="720" fetchPriority="high" />
+          <FoodImage className="aspect-[4/3] w-full rounded-t-[10rem] rounded-b-[2rem] object-cover shadow-xl sm:aspect-[5/4]" alt="A table of grilled food fresh from the barbecue" loading="eager" fetchPriority="high" />
           <figcaption className="absolute bottom-4 left-4 rounded-full bg-paper/95 px-4 py-2 text-xs font-semibold text-ink shadow sm:bottom-6 sm:left-6 sm:text-sm">Good food brings us together.</figcaption>
         </figure>
       </section>
@@ -26,19 +28,19 @@ export function Home() {
       <section id="our-story" aria-labelledby="story-title" className="bg-olive py-14 text-white sm:py-16">
         <div className="mx-auto grid max-w-7xl items-center gap-10 px-5 sm:px-8 md:grid-cols-2 md:gap-16 lg:px-12">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f0b999]">Our story</p>
+            <SectionEyebrow tone="light">Our story</SectionEyebrow>
             <h2 id="story-title" className="mt-3 font-display text-4xl leading-tight sm:text-5xl">A family dream, shared around the grill.</h2>
             <p className="mt-5 text-base leading-7 text-white/85">Founded in Medellín in 2008, Brasaland began as a family dream: sharing the authentic taste of grilled meat with consistent quality and warm service. Today we are 14 restaurants in two countries, but we maintain the same recipe for success: fresh products, traditional techniques, and passion for every dish we serve.</p>
           </div>
           <figure>
-            <img className="aspect-[4/3] w-full rounded-md object-cover" src="/images/brasaland-grill.webp" alt="Freshly grilled food served for sharing" width="900" height="720" loading="lazy" />
+            <FoodImage className="aspect-[4/3] w-full rounded-md object-cover" alt="Freshly grilled food served for sharing" />
           </figure>
         </div>
       </section>
 
       <section id="what-makes-us-unique" aria-labelledby="promise-title" className="mx-auto max-w-7xl px-5 py-16 sm:px-8 sm:py-20 lg:px-12 lg:py-24">
         <div className="max-w-2xl">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-flame">What makes us unique</p>
+          <SectionEyebrow>What makes us unique</SectionEyebrow>
           <h2 id="promise-title" className="mt-3 font-display text-4xl leading-tight sm:text-5xl">The same care, wherever you find us.</h2>
         </div>
         <div className="mt-10 grid gap-8 border-t border-line pt-8 md:grid-cols-3 md:gap-10">
@@ -66,7 +68,7 @@ export function Home() {
       <section id="locations" aria-labelledby="locations-title" className="border-y border-line bg-white/60">
         <div className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[0.8fr_1.2fr] md:items-center md:gap-16 lg:px-12 lg:py-24">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-flame">Find your table</p>
+            <SectionEyebrow>Find your table</SectionEyebrow>
             <h2 id="locations-title" className="mt-3 max-w-sm font-display text-4xl leading-tight sm:text-5xl">Two markets, one familiar welcome.</h2>
           </div>
           <div className="grid gap-8 sm:grid-cols-2">
@@ -88,7 +90,7 @@ export function Home() {
 
       <section id="menu" aria-labelledby="ordering-title" className="bg-olive py-10 text-white sm:py-12">
         <div className="mx-auto max-w-7xl px-5 sm:px-8 lg:px-12">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-[#f0b999]">Menu and ordering</p>
+          <SectionEyebrow tone="light">Menu and ordering</SectionEyebrow>
           <h2 id="ordering-title" className="mt-2 font-display text-3xl leading-tight sm:text-4xl">Want to place an order?</h2>
           <p className="mt-3 max-w-3xl text-base leading-7 text-white/90">Want to place an order? Call your favorite location or visit us directly. Online ordering coming soon!</p>
         </div>
@@ -96,7 +98,7 @@ export function Home() {
 
       <section id="brasa-points" aria-labelledby="points-title" className="mx-auto grid max-w-7xl gap-10 px-5 py-16 sm:px-8 sm:py-20 md:grid-cols-[0.8fr_1.2fr] md:gap-16 lg:px-12 lg:py-24">
         <div className="max-w-lg">
-          <p className="text-xs font-bold uppercase tracking-[0.16em] text-flame">For our regulars</p>
+          <SectionEyebrow>For our regulars</SectionEyebrow>
           <h2 id="points-title" className="mt-3 font-display text-4xl leading-tight sm:text-5xl">Brasa Points. More flavor in every visit.</h2>
           <p className="mt-5 text-base leading-7 text-ink/75">Earn 1 point for every $10,000 COP or $5 USD you spend. Redeem points for discounts and free dishes, and enjoy exclusive offers for members.</p>
           <p className="mt-4 text-base leading-7 text-ink/75">100% digital registration means no more paper cards.</p>
@@ -112,7 +114,7 @@ export function Home() {
       <section id="contact" aria-labelledby="contact-title" className="border-y border-line bg-[#eee9dc]">
         <div className="mx-auto grid max-w-7xl gap-8 px-5 py-12 sm:px-8 md:grid-cols-[1fr_1fr] md:items-center md:py-14 lg:px-12">
           <div>
-            <p className="text-xs font-bold uppercase tracking-[0.16em] text-flame">Pull up a chair</p>
+            <SectionEyebrow>Pull up a chair</SectionEyebrow>
             <h2 id="contact-title" className="mt-2 font-display text-3xl sm:text-4xl">We'd love to hear from you.</h2>
             <p className="mt-4 text-sm leading-6 text-ink/75"><a className="underline underline-offset-4 hover:text-flame" href="mailto:hello@brasaland.com">hello@brasaland.com</a></p>
           </div>

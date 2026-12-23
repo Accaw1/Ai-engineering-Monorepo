@@ -37,7 +37,7 @@ function Website() {
   return <>
     <header className="border-b border-line/80">
       <nav aria-label="Main navigation" className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8 lg:px-12">
-        <Link to="/" aria-label="Brasaland home" className="inline-flex items-center gap-3">
+        <Link to="/" className="inline-flex items-center gap-3">
           <span aria-hidden="true" className="grid size-10 place-items-center rounded-full bg-flame font-display text-xl text-white">B</span>
           <span className="font-display text-2xl">brasaland</span>
         </Link>
@@ -60,7 +60,7 @@ function Website() {
     </Routes>
     <footer className="bg-ink text-white">
       <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-6 px-5 py-8 sm:px-8 lg:px-12">
-        <Link to="/" className="font-display text-2xl" aria-label="Brasaland home">brasaland</Link>
+        <Link to="/" className="font-display text-2xl">brasaland</Link>
         <p className="text-sm text-white/70">Family-founded in Medellín. Sharing the table since 2008.</p>
         <div className="flex gap-5 text-sm font-semibold">
           <a href="https://instagram.com/brasaland" target="_blank" rel="noreferrer">Instagram</a>

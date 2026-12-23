@@ -11,7 +11,7 @@ export function Spinner({ className = "size-4" }: { className?: string }) {
 
 export function LoadingState({ label }: { label: string }) {
   return (
-    <div role="status" className="flex items-center justify-center gap-3 py-16 text-muted">
+    <div role="status" className="flex min-h-40 items-center justify-center gap-3 text-muted">
       <Spinner className="size-5 text-flame" />
       <span>{label}</span>
     </div>
