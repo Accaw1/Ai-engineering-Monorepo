@@ -9,8 +9,8 @@
   --line: #dcd8ce;
   --green: #4b6048;
   --green-soft: #e8eee5;
-  --flame: #b9482d;
-  --flame-dark: #9a3a23;
+  --flame: #a13e27;
+  --flame-dark: #8b351f;
   --ember: #d98a2b;
   --red: #a53b2a;
   font-family: "DM Sans", Arial, sans-serif;
@@ -395,7 +395,7 @@ a:focus-visible,
 }
 
 .nav-item.active {
-  color: var(--flame);
+  color: var(--flame-dark);
   background: #f7ebe6;
   font-weight: 700;
 }
